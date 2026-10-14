@@ -1,0 +1,46 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
+[ext_resource type="Script" path="res://scripts/counter.gd" id="2_counter"]
+
+[node name="Main" type="Node2D"]
+script = ExtResource("1_main")
+
+[node name="Counter" type="Node" parent="."]
+script = ExtResource("2_counter")
+
+[node name="ScoreLabel" type="Label" parent="."]
+offset_left = 24.0
+offset_top = 24.0
+offset_right = 600.0
+offset_bottom = 100.0
+theme_override_font_sizes/font_size = 48
+text = "分数：0"
+
+[node name="AddButton" type="Button" parent="."]
+offset_left = 24.0
+offset_top = 130.0
+offset_right = 264.0
+offset_bottom = 190.0
+focus_mode = 0
+theme_override_font_sizes/font_size = 28
+text = "点我 +1"
+
+[node name="ResetButton" type="Button" parent="."]
+offset_left = 24.0
+offset_top = 210.0
+offset_right = 264.0
+offset_bottom = 270.0
+focus_mode = 0
+theme_override_font_sizes/font_size = 28
+text = "重置"
+
+[node name="HintLabel" type="Label" parent="."]
+offset_left = 24.0
+offset_top = 580.0
+offset_right = 900.0
+offset_bottom = 620.0
+theme_override_font_sizes/font_size = 22
+text = "键盘：空格 +1，R 重置。也可以点按钮。"
+
+[connection signal="pressed" from="AddButton" to="." method="_on_add_button_pressed"]

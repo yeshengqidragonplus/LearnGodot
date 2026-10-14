@@ -1,0 +1,8 @@
+# Godot 导入缓存，每个工程都会生成，删掉可重建
+.godot/
+# 导出产物
+build/
+*.exe
+*.pck
+*.apk
+*.aab

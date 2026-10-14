@@ -1,0 +1,9 @@
+# Godot 的 .tscn/.tres/.gd/project.godot 都是 LF，统一保持 LF，避免 Windows 上 CRLF 来回转换
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.wav binary
+*.ogg binary
+*.mp3 binary
+*.ttf binary
+*.otf binary

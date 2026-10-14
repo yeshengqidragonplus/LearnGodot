@@ -1,0 +1,24 @@
+[gd_scene format=3 uid="uid://bn1o25tqo4ql4"]
+
+[ext_resource type="Script" uid="uid://5o8tf76q84y2" path="res://scripts/main.gd" id="1_main"]
+[ext_resource type="Texture2D" uid="uid://db1pewtqtkdlq" path="res://assets/sprites/icon.svg" id="2_icon"]
+
+[node name="Main" type="Node2D" unique_id=850038779]
+script = ExtResource("1_main")
+rotate_speed_degrees = -60.0
+
+[node name="Icon" type="Sprite2D" parent="." unique_id=646525873]
+position = Vector2(576, 324)
+texture = ExtResource("2_icon")
+
+[node name="Label" type="Label" parent="." unique_id=138190985]
+offset_left = 24.0
+offset_top = 24.0
+offset_right = 424.0
+offset_bottom = 110.0
+theme_override_font_sizes/font_size = 32
+text = "Hello Godot!"
+
+[node name="Icon2" type="Sprite2D" parent="." unique_id=1302326172]
+position = Vector2(174, 156)
+texture = ExtResource("2_icon")
