@@ -1,15 +1,15 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://dxr0333ybhjl7"]
 
-[ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
-[ext_resource type="Script" path="res://scripts/counter.gd" id="2_counter"]
+[ext_resource type="Script" uid="uid://cfb5harifabmd" path="res://scripts/main.gd" id="1_main"]
+[ext_resource type="Script" uid="uid://cooi8fpjm1k65" path="res://scripts/counter.gd" id="2_counter"]
 
-[node name="Main" type="Node2D"]
+[node name="Main" type="Node2D" unique_id=158210478]
 script = ExtResource("1_main")
 
-[node name="Counter" type="Node" parent="."]
+[node name="Counter" type="Node" parent="." unique_id=1911961258]
 script = ExtResource("2_counter")
 
-[node name="ScoreLabel" type="Label" parent="."]
+[node name="ScoreLabel" type="Label" parent="." unique_id=957422017]
 offset_left = 24.0
 offset_top = 24.0
 offset_right = 600.0
@@ -17,7 +17,7 @@ offset_bottom = 100.0
 theme_override_font_sizes/font_size = 48
 text = "分数：0"
 
-[node name="AddButton" type="Button" parent="."]
+[node name="AddButton" type="Button" parent="." unique_id=1241477676]
 offset_left = 24.0
 offset_top = 130.0
 offset_right = 264.0
@@ -26,7 +26,15 @@ focus_mode = 0
 theme_override_font_sizes/font_size = 28
 text = "点我 +1"
 
-[node name="ResetButton" type="Button" parent="."]
+[node name="SubButton" type="Button" parent="." unique_id=2066768633]
+offset_left = 26.0
+offset_top = 302.0
+offset_right = 309.0
+offset_bottom = 370.0
+focus_mode = 0
+text = "点我 -1"
+
+[node name="ResetButton" type="Button" parent="." unique_id=1709386433]
 offset_left = 24.0
 offset_top = 210.0
 offset_right = 264.0
@@ -35,7 +43,7 @@ focus_mode = 0
 theme_override_font_sizes/font_size = 28
 text = "重置"
 
-[node name="HintLabel" type="Label" parent="."]
+[node name="HintLabel" type="Label" parent="." unique_id=2081857638]
 offset_left = 24.0
 offset_top = 580.0
 offset_right = 900.0
