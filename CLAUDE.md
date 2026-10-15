@@ -9,6 +9,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - 用户用中文交流。所有教程、README、代码注释用中文；代码标识符（变量、函数、节点名、文件名）用英文。
 - 用户的 Godot 编辑器界面是中文，教程里提到菜单时用中文名（例如「场景 → 新建场景」「项目 → 项目设置」）。
 - 每一课的产出不只是能跑的代码，还要讲清楚"为什么这么做"。默认一次只推进一课，做完等用户学完、确认后再做下一课。
+- 用户阅读的是 HTML 版教程（每个 `README.md` 旁边的同名 `README.html`），Markdown 只是源文件。改完任何 `.md` 都必须跑 `python tools/build_html.py` 重新生成。
 
 ## Godot 工具
 
@@ -59,6 +60,12 @@ done
 "$GODOT" --headless --path <proj> --export-release "Windows Desktop" build/game.exe
 ```
 
+把全部 Markdown 文档转成同目录的 `.html`（改完任何 `.md` 后必须跑；依赖 `pip install markdown pygments`，已安装）：
+
+```bash
+python tools/build_html.py
+```
+
 **退出码陷阱（已实测）**：脚本解析错误时退出码为 1，但运行时的 `SCRIPT ERROR`（例如对 null 调用方法）退出码仍为 0。验证一课是否能跑，必须 grep 输出里的 `SCRIPT ERROR` 和 `ERROR:`，不能只看退出码。
 
 ## 仓库结构
@@ -69,10 +76,12 @@ done
 LearnGodot/
 ├── CLAUDE.md
 ├── README.md              # 课程总览 + 进度表，每完成一课更新
+├── README.html            # 生成文件，同上
 ├── docs/                  # 跨课程的中文参考：概念速查、踩坑记录
 ├── lessons/
 │   ├── 01_hello_godot/    # 两位数序号_英文名
 │   │   ├── README.md      # 本课教程（见「每课交付标准」）
+│   │   ├── README.html    # 由 tools/build_html.py 生成，用户阅读用
 │   │   ├── project.godot
 │   │   ├── .gitignore     # 内容：.godot/
 │   │   ├── scenes/        # .tscn
@@ -80,7 +89,7 @@ LearnGodot/
 │   │   └── assets/        # sprites/ audio/ fonts/
 │   └── ...
 ├── capstone/              # 阶段 5 的商用级完整项目
-└── tools/                 # 批量校验、导出脚本
+└── tools/                 # build_html.py 文档转换；以后放校验、导出脚本
 ```
 
 - `.godot/` 是导入缓存，不要手改、不要提交；删掉它再跑 `--import` 即可重建。
@@ -169,6 +178,7 @@ script = ExtResource("1_main")
 3. 本课 `README.md` 包含：学习目标、核心概念讲解（为什么这么设计）、分步骤操作（含编辑器里的操作路径）、练习题和参考答案、常见错误与排查。
 4. 根目录 `README.md` 的进度表已更新。
 5. 如果本课引入了新的通用概念或踩坑，追加到 `docs/`。
+6. 跑 `python tools/build_html.py` 重新生成全部 HTML，`.html` 和 `.md` 一起保留。
 
 ## 验证技巧（已实测）
 

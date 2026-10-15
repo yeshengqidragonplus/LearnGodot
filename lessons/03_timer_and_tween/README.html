@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 03 课：Timer 与 Tween，让画面活起来</title>
+<style>
+
+:root {
+  --bg: #ffffff; --fg: #24292f; --muted: #57606a; --border: #d0d7de;
+  --code-bg: #f6f8fa; --link: #0969da; --accent: #478cbf; --zebra: #f6f8fa;
+  --quote-bg: #f0f6fc; --summary-bg: #eef3f8;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1e1f22; --fg: #d6d9de; --muted: #9aa0a6; --border: #3a3d42;
+    --code-bg: #27292d; --link: #6cb6ff; --accent: #6fb3e0; --zebra: #25272b;
+    --quote-bg: #26303a; --summary-bg: #2b3138;
+  }
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); }
+body {
+  margin: 0; color: var(--fg); background: var(--bg);
+  font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", "Segoe UI", system-ui, sans-serif;
+  font-size: 16px; line-height: 1.75;
+}
+.page { max-width: 920px; margin: 0 auto; padding: 24px 20px 80px; }
+nav.top { display: flex; gap: 16px; flex-wrap: wrap; font-size: 14px; color: var(--muted);
+  border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 24px; }
+nav.top a { color: var(--muted); }
+nav.top a:hover { color: var(--link); }
+nav.bottom { display: flex; justify-content: space-between; gap: 16px; margin-top: 48px;
+  padding-top: 16px; border-top: 1px solid var(--border); font-size: 15px; }
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+h1 { font-size: 2em; line-height: 1.3; border-bottom: 2px solid var(--accent); padding-bottom: 8px; margin: 0 0 16px; }
+h2 { font-size: 1.5em; margin: 2.2em 0 0.8em; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+h3 { font-size: 1.2em; margin: 1.8em 0 0.6em; }
+p { margin: 0 0 1em; }
+ul, ol { padding-left: 1.6em; }
+li { margin: 0.25em 0; }
+li > p { margin: 0.3em 0; }
+blockquote { margin: 0 0 1em; padding: 10px 16px; background: var(--quote-bg);
+  border-left: 4px solid var(--accent); color: var(--muted); border-radius: 0 6px 6px 0; }
+blockquote p { margin: 0; }
+code, pre { font-family: Consolas, "Cascadia Code", "JetBrains Mono", "Noto Sans Mono CJK SC", monospace; }
+code { background: var(--code-bg); padding: 2px 6px; border-radius: 4px; font-size: 0.9em; }
+pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px;
+  padding: 14px 16px; overflow-x: auto; line-height: 1.55; margin: 0 0 1.2em; tab-size: 4; }
+pre code { background: none; padding: 0; font-size: 0.92em; }
+.hl { margin: 0 0 1.2em; }
+.hl pre { margin: 0; }
+/* Pygments 的 GDScript 词法不认识 @export 这类注解，会把 @ 标成错误并画红框，这里取消 */
+.hl .err { border: none !important; background: none !important; color: inherit !important; }
+table { border-collapse: collapse; width: 100%; margin: 0 0 1.4em; font-size: 0.95em; display: block; overflow-x: auto; }
+th, td { border: 1px solid var(--border); padding: 8px 12px; text-align: left; vertical-align: top; }
+th { background: var(--summary-bg); }
+tbody tr:nth-child(even) { background: var(--zebra); }
+img { max-width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--border); display: block; margin: 0 0 1.4em; }
+details { border: 1px solid var(--border); border-radius: 8px; padding: 0 16px; margin: 0 0 1.4em; }
+details > summary { cursor: pointer; font-weight: 600; padding: 10px 0; }
+details[open] > summary { border-bottom: 1px solid var(--border); margin-bottom: 12px; }
+details.toc { padding: 0 16px; }
+details.toc ul { margin: 0 0 12px; }
+hr { border: 0; border-top: 1px solid var(--border); margin: 2em 0; }
+strong { font-weight: 650; }
+kbd { border: 1px solid var(--border); border-radius: 4px; padding: 1px 6px; font-size: 0.9em; background: var(--code-bg); }
+@media (max-width: 640px) { body { font-size: 15px; } .page { padding: 16px 14px 60px; } h1 { font-size: 1.6em; } }
+
+pre { line-height: 125%; }
+td.linenos .normal { color: #666666; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: #666666; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.hl .hll { background-color: #ffffcc }
+.hl { background: #f0f0f0; }
+.hl .c { color: #60A0B0; font-style: italic } /* Comment */
+.hl .err { border: 1px solid #F00 } /* Error */
+.hl .k { color: #007020; font-weight: bold } /* Keyword */
+.hl .o { color: #666 } /* Operator */
+.hl .ch { color: #60A0B0; font-style: italic } /* Comment.Hashbang */
+.hl .cm { color: #60A0B0; font-style: italic } /* Comment.Multiline */
+.hl .cp { color: #007020 } /* Comment.Preproc */
+.hl .cpf { color: #60A0B0; font-style: italic } /* Comment.PreprocFile */
+.hl .c1 { color: #60A0B0; font-style: italic } /* Comment.Single */
+.hl .cs { color: #60A0B0; background-color: #FFF0F0 } /* Comment.Special */
+.hl .gd { color: #A00000 } /* Generic.Deleted */
+.hl .ge { font-style: italic } /* Generic.Emph */
+.hl .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.hl .gr { color: #F00 } /* Generic.Error */
+.hl .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.hl .gi { color: #00A000 } /* Generic.Inserted */
+.hl .go { color: #888 } /* Generic.Output */
+.hl .gp { color: #C65D09; font-weight: bold } /* Generic.Prompt */
+.hl .gs { font-weight: bold } /* Generic.Strong */
+.hl .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.hl .gt { color: #04D } /* Generic.Traceback */
+.hl .kc { color: #007020; font-weight: bold } /* Keyword.Constant */
+.hl .kd { color: #007020; font-weight: bold } /* Keyword.Declaration */
+.hl .kn { color: #007020; font-weight: bold } /* Keyword.Namespace */
+.hl .kp { color: #007020 } /* Keyword.Pseudo */
+.hl .kr { color: #007020; font-weight: bold } /* Keyword.Reserved */
+.hl .kt { color: #902000 } /* Keyword.Type */
+.hl .m { color: #40A070 } /* Literal.Number */
+.hl .s { color: #4070A0 } /* Literal.String */
+.hl .na { color: #4070A0 } /* Name.Attribute */
+.hl .nb { color: #007020 } /* Name.Builtin */
+.hl .nc { color: #0E84B5; font-weight: bold } /* Name.Class */
+.hl .no { color: #60ADD5 } /* Name.Constant */
+.hl .nd { color: #555; font-weight: bold } /* Name.Decorator */
+.hl .ni { color: #D55537; font-weight: bold } /* Name.Entity */
+.hl .ne { color: #007020 } /* Name.Exception */
+.hl .nf { color: #06287E } /* Name.Function */
+.hl .nl { color: #002070; font-weight: bold } /* Name.Label */
+.hl .nn { color: #0E84B5; font-weight: bold } /* Name.Namespace */
+.hl .nt { color: #062873; font-weight: bold } /* Name.Tag */
+.hl .nv { color: #BB60D5 } /* Name.Variable */
+.hl .ow { color: #007020; font-weight: bold } /* Operator.Word */
+.hl .w { color: #BBB } /* Text.Whitespace */
+.hl .mb { color: #40A070 } /* Literal.Number.Bin */
+.hl .mf { color: #40A070 } /* Literal.Number.Float */
+.hl .mh { color: #40A070 } /* Literal.Number.Hex */
+.hl .mi { color: #40A070 } /* Literal.Number.Integer */
+.hl .mo { color: #40A070 } /* Literal.Number.Oct */
+.hl .sa { color: #4070A0 } /* Literal.String.Affix */
+.hl .sb { color: #4070A0 } /* Literal.String.Backtick */
+.hl .sc { color: #4070A0 } /* Literal.String.Char */
+.hl .dl { color: #4070A0 } /* Literal.String.Delimiter */
+.hl .sd { color: #4070A0; font-style: italic } /* Literal.String.Doc */
+.hl .s2 { color: #4070A0 } /* Literal.String.Double */
+.hl .se { color: #4070A0; font-weight: bold } /* Literal.String.Escape */
+.hl .sh { color: #4070A0 } /* Literal.String.Heredoc */
+.hl .si { color: #70A0D0; font-style: italic } /* Literal.String.Interpol */
+.hl .sx { color: #C65D09 } /* Literal.String.Other */
+.hl .sr { color: #235388 } /* Literal.String.Regex */
+.hl .s1 { color: #4070A0 } /* Literal.String.Single */
+.hl .ss { color: #517918 } /* Literal.String.Symbol */
+.hl .bp { color: #007020 } /* Name.Builtin.Pseudo */
+.hl .fm { color: #06287E } /* Name.Function.Magic */
+.hl .vc { color: #BB60D5 } /* Name.Variable.Class */
+.hl .vg { color: #BB60D5 } /* Name.Variable.Global */
+.hl .vi { color: #BB60D5 } /* Name.Variable.Instance */
+.hl .vm { color: #BB60D5 } /* Name.Variable.Magic */
+.hl .il { color: #40A070 } /* Literal.Number.Integer.Long */
+@media (prefers-color-scheme: dark) {
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.hl .hll { background-color: #49483e }
+.hl { background: #272822; color: #F8F8F2 }
+.hl .c { color: #959077 } /* Comment */
+.hl .err { color: #ED007E; background-color: #1E0010 } /* Error */
+.hl .esc { color: #F8F8F2 } /* Escape */
+.hl .g { color: #F8F8F2 } /* Generic */
+.hl .k { color: #66D9EF } /* Keyword */
+.hl .l { color: #AE81FF } /* Literal */
+.hl .n { color: #F8F8F2 } /* Name */
+.hl .o { color: #FF4689 } /* Operator */
+.hl .x { color: #F8F8F2 } /* Other */
+.hl .p { color: #F8F8F2 } /* Punctuation */
+.hl .ch { color: #959077 } /* Comment.Hashbang */
+.hl .cm { color: #959077 } /* Comment.Multiline */
+.hl .cp { color: #959077 } /* Comment.Preproc */
+.hl .cpf { color: #959077 } /* Comment.PreprocFile */
+.hl .c1 { color: #959077 } /* Comment.Single */
+.hl .cs { color: #959077 } /* Comment.Special */
+.hl .gd { color: #FF4689 } /* Generic.Deleted */
+.hl .ge { color: #F8F8F2; font-style: italic } /* Generic.Emph */
+.hl .ges { color: #F8F8F2; font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.hl .gr { color: #F8F8F2 } /* Generic.Error */
+.hl .gh { color: #F8F8F2 } /* Generic.Heading */
+.hl .gi { color: #A6E22E } /* Generic.Inserted */
+.hl .go { color: #66D9EF } /* Generic.Output */
+.hl .gp { color: #FF4689; font-weight: bold } /* Generic.Prompt */
+.hl .gs { color: #F8F8F2; font-weight: bold } /* Generic.Strong */
+.hl .gu { color: #959077 } /* Generic.Subheading */
+.hl .gt { color: #F8F8F2 } /* Generic.Traceback */
+.hl .kc { color: #66D9EF } /* Keyword.Constant */
+.hl .kd { color: #66D9EF } /* Keyword.Declaration */
+.hl .kn { color: #FF4689 } /* Keyword.Namespace */
+.hl .kp { color: #66D9EF } /* Keyword.Pseudo */
+.hl .kr { color: #66D9EF } /* Keyword.Reserved */
+.hl .kt { color: #66D9EF } /* Keyword.Type */
+.hl .ld { color: #E6DB74 } /* Literal.Date */
+.hl .m { color: #AE81FF } /* Literal.Number */
+.hl .s { color: #E6DB74 } /* Literal.String */
+.hl .na { color: #A6E22E } /* Name.Attribute */
+.hl .nb { color: #F8F8F2 } /* Name.Builtin */
+.hl .nc { color: #A6E22E } /* Name.Class */
+.hl .no { color: #66D9EF } /* Name.Constant */
+.hl .nd { color: #A6E22E } /* Name.Decorator */
+.hl .ni { color: #F8F8F2 } /* Name.Entity */
+.hl .ne { color: #A6E22E } /* Name.Exception */
+.hl .nf { color: #A6E22E } /* Name.Function */
+.hl .nl { color: #F8F8F2 } /* Name.Label */
+.hl .nn { color: #F8F8F2 } /* Name.Namespace */
+.hl .nx { color: #A6E22E } /* Name.Other */
+.hl .py { color: #F8F8F2 } /* Name.Property */
+.hl .nt { color: #FF4689 } /* Name.Tag */
+.hl .nv { color: #F8F8F2 } /* Name.Variable */
+.hl .ow { color: #FF4689 } /* Operator.Word */
+.hl .pm { color: #F8F8F2 } /* Punctuation.Marker */
+.hl .w { color: #F8F8F2 } /* Text.Whitespace */
+.hl .mb { color: #AE81FF } /* Literal.Number.Bin */
+.hl .mf { color: #AE81FF } /* Literal.Number.Float */
+.hl .mh { color: #AE81FF } /* Literal.Number.Hex */
+.hl .mi { color: #AE81FF } /* Literal.Number.Integer */
+.hl .mo { color: #AE81FF } /* Literal.Number.Oct */
+.hl .sa { color: #E6DB74 } /* Literal.String.Affix */
+.hl .sb { color: #E6DB74 } /* Literal.String.Backtick */
+.hl .sc { color: #E6DB74 } /* Literal.String.Char */
+.hl .dl { color: #E6DB74 } /* Literal.String.Delimiter */
+.hl .sd { color: #E6DB74 } /* Literal.String.Doc */
+.hl .s2 { color: #E6DB74 } /* Literal.String.Double */
+.hl .se { color: #AE81FF } /* Literal.String.Escape */
+.hl .sh { color: #E6DB74 } /* Literal.String.Heredoc */
+.hl .si { color: #E6DB74 } /* Literal.String.Interpol */
+.hl .sx { color: #E6DB74 } /* Literal.String.Other */
+.hl .sr { color: #E6DB74 } /* Literal.String.Regex */
+.hl .s1 { color: #E6DB74 } /* Literal.String.Single */
+.hl .ss { color: #E6DB74 } /* Literal.String.Symbol */
+.hl .bp { color: #F8F8F2 } /* Name.Builtin.Pseudo */
+.hl .fm { color: #A6E22E } /* Name.Function.Magic */
+.hl .vc { color: #F8F8F2 } /* Name.Variable.Class */
+.hl .vg { color: #F8F8F2 } /* Name.Variable.Global */
+.hl .vi { color: #F8F8F2 } /* Name.Variable.Instance */
+.hl .vm { color: #F8F8F2 } /* Name.Variable.Magic */
+.hl .il { color: #AE81FF } /* Literal.Number.Integer.Long */
+}
+</style>
+</head>
+<body>
+<div class="page">
+<nav class="top"><a href="../../README.html">课程总览</a> · <a href="../../docs/concepts.html">概念速查</a> · <span>本页由 tools/build_html.py 从同目录的 README.md 生成</span></nav>
+<h1 id="03-timer-tween">第 03 课：Timer 与 Tween，让画面活起来</h1>
+<details class="toc"><summary>目录</summary><div class="toc">
+<ul>
+<li><a href="#_1">本课目标</a></li>
+<li><a href="#_2">最终效果</a></li>
+<li><a href="#_3">核心概念</a><ul>
+<li><a href="#1-timer">1. Timer 节点：会倒数的闹钟</a></li>
+<li><a href="#2-await-get_treecreate_timer">2. 只想等一下：await get_tree().create_timer()</a></li>
+<li><a href="#3-tween-a-b">3. Tween：让属性从 A 平滑变到 B</a></li>
+<li><a href="#4-03">4. 缓动：同样 0.3 秒，走法不一样</a></li>
+<li><a href="#5">5. 串起来、叠起来</a></li>
+<li><a href="#6">6. 两个坑：叠加与缩放中心</a></li>
+<li><a href="#7">7. 为什么要做这些动画？</a></li>
+</ul>
+</li>
+<li><a href="#_4">动手操作：在编辑器里从零搭建</a><ul>
+<li><a href="#1">第 1 步：新建工程</a></li>
+<li><a href="#2">第 2 步：搭场景</a></li>
+<li><a href="#3">第 3 步：配置输入映射</a></li>
+<li><a href="#4-countergd">第 4 步：写 counter.gd</a></li>
+<li><a href="#5-main">第 5 步：给 Main 挂脚本</a></li>
+<li><a href="#6-roundtimer">第 6 步：在编辑器里连接 RoundTimer 的信号</a></li>
+<li><a href="#7_1">第 7 步：运行测试</a></li>
+<li><a href="#8">第 8 步：加动画，边加边试</a></li>
+</ul>
+</li>
+<li><a href="#_5">代码逐行讲解</a><ul>
+<li><a href="#countergd">counter.gd</a></li>
+<li><a href="#maingd">main.gd</a></li>
+<li><a href="#timer">Timer 和连接在场景文件里长什么样</a></li>
+</ul>
+</li>
+<li><a href="#_6">练习题</a></li>
+<li><a href="#_7">常见错误与排查</a></li>
+<li><a href="#_8">下一课预告</a></li>
+</ul>
+</div>
+</details>
+
+<blockquote>
+<p>阶段 0 · 入门 ｜ 预计用时 60 分钟 ｜ 前置条件：第 02 课</p>
+</blockquote>
+<h2 id="_1">本课目标</h2>
+<p>学完这一课，你能：</p>
+<ul>
+<li>用 <code>Timer</code> 节点做倒计时和"间隔判定"，看懂 <code>wait_time</code>、<code>one_shot</code>、<code>autostart</code>、<code>start()</code>、<code>time_left</code> 和 <code>timeout</code> 信号</li>
+<li>知道什么时候用 <code>Timer</code> 节点，什么时候用一行 <code>await get_tree().create_timer()</code></li>
+<li>用 <code>create_tween()</code> 让任何属性在一段时间内平滑变化，并选对缓动曲线</li>
+<li>把几段动画串起来或叠起来，在动画结束时调用函数</li>
+<li>避开两个新手坑：Tween 叠加，以及 Control 节点绕左上角缩放</li>
+</ul>
+<h2 id="_2">最终效果</h2>
+<p>10 秒限时点击。连续点击不间断就有连击，每 5 连击额外 +5。按钮按下会弹一下，分数变化时数字跳一下并闪黄。时间到后「时间到！最终分数 N」从上方滑入，停一下，出现「再来一局」，点它或按 R 重开。</p>
+<p><img alt="第 03 课运行效果" src="../../docs/images/03_preview.png" /></p>
+<h2 id="_3">核心概念</h2>
+<h3 id="1-timer">1. Timer 节点：会倒数的闹钟</h3>
+<p><code>Timer</code> 是一个普通节点，挂在哪个节点下面都行。它只做一件事：从 <code>wait_time</code> 倒数到 0，然后发出 <code>timeout</code> 信号。检查器里三个常用开关：Wait Time 倒数几秒；One Shot 勾上响一次就停，不勾响完自动再来一轮；Autostart 勾上进入场景树就自动开始。代码里 <code>start()</code> 开始、<code>stop()</code> 停下、<code>time_left</code> 看还剩几秒。</p>
+<p><strong>正在倒数时再调一次 <code>start()</code>，会从头重新数。</strong> 这是本课连击判定的全部秘密：每次加分都让 <code>ComboTimer</code> 重新 <code>start()</code>，只要你点得够快它永远到不了 0；一旦 0.8 秒没人点，它超时，连击归零。以后的无敌时间、技能冷却、连招判定都是这一招。</p>
+<p><strong>为什么不在 <code>_process</code> 里自己累加秒数？</strong> 第 01 课就是那么做的，也没错。但 Timer 的时长能在检查器里调、能随时开始和停止、到点用信号通知，游戏暂停时它也会跟着停。逻辑不会散落在 <code>_process</code> 的一堆 <code>if</code> 里。</p>
+<h3 id="2-await-get_treecreate_timer">2. 只想等一下：<code>await get_tree().create_timer()</code></h3>
+<div class="hl"><pre><span></span><code><span class="n">await</span><span class="w"> </span><span class="n">get_tree</span><span class="p">()</span><span class="o">.</span><span class="n">create_timer</span><span class="p">(</span><span class="mf">1.0</span><span class="p">)</span><span class="o">.</span><span class="n">timeout</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;1 秒过去了&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<p><code>create_timer()</code> 创建的不是节点，用完自动销毁。<code>await</code> 的意思是"这个函数先暂停，等这个信号来了再往下走"，期间游戏照常运行，不会卡住。一次性延时用它；需要可调、可取消、可重复的计时用 Timer 节点。练习 4 会用到。</p>
+<h3 id="3-tween-a-b">3. Tween：让属性从 A 平滑变到 B</h3>
+<div class="hl"><pre><span></span><code><span class="k">var</span><span class="w"> </span><span class="n">tween</span><span class="p">:</span><span class="w"> </span><span class="n">Tween</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">create_tween</span><span class="p">()</span>
+<span class="n">tween</span><span class="o">.</span><span class="n">tween_property</span><span class="p">(</span><span class="n">add_button</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;scale&quot;</span><span class="p">,</span><span class="w"> </span><span class="nb nb-Type">Vector2</span><span class="p">(</span><span class="mf">0.9</span><span class="p">,</span><span class="w"> </span><span class="mf">0.9</span><span class="p">),</span><span class="w"> </span><span class="mf">0.05</span><span class="p">)</span>
+</code></pre></div>
+
+<p>这两行的意思：让 <code>add_button</code> 的 <code>scale</code> 在 0.05 秒内从当前值变到 (0.9, 0.9)，中间每一帧的值 Tween 帮你算。<code>position</code>、<code>rotation_degrees</code>、<code>modulate</code>、<code>size</code>，检查器里能看到的数值属性都能这么动。</p>
+<p><strong>为什么不在 <code>_process</code> 里手算？</strong> 可以，但你要自己记时间、自己插值、自己判断结束、自己处理被打断。Tween 三行顶三十行，还自带缓动曲线。它属于创建它的节点，节点被释放时自动停，不会出现"节点没了动画还在改它"的错误。</p>
+<h3 id="4-03">4. 缓动：同样 0.3 秒，走法不一样</h3>
+<p><code>tween_property()</code> 返回一个补间器，可以接着在它上面设曲线：</p>
+<div class="hl"><pre><span></span><code><span class="n">tween</span><span class="o">.</span><span class="n">tween_property</span><span class="p">(</span><span class="n">add_button</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;scale&quot;</span><span class="p">,</span><span class="w"> </span><span class="nb nb-Type">Vector2</span><span class="o">.</span><span class="n">ONE</span><span class="p">,</span><span class="w"> </span><span class="mf">0.25</span><span class="p">)</span><span class="w"> </span>\
+<span class="w">    </span><span class="o">.</span><span class="n">set_trans</span><span class="p">(</span><span class="n">Tween</span><span class="o">.</span><span class="n">TRANS_ELASTIC</span><span class="p">)</span><span class="o">.</span><span class="n">set_ease</span><span class="p">(</span><span class="n">Tween</span><span class="o">.</span><span class="n">EASE_OUT</span><span class="p">)</span>
+</code></pre></div>
+
+<p>行末的反斜杠 <code>\</code> 表示下一行是这一行的继续，只是为了别写得太长。<code>set_trans()</code> 选曲线形状，<code>set_ease()</code> 选方向：</p>
+<table>
+<thead>
+<tr>
+<th>写法</th>
+<th>感觉</th>
+<th>用在哪</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>TRANS_SINE</code></td>
+<td>柔和</td>
+<td>拿不准就用它</td>
+</tr>
+<tr>
+<td><code>TRANS_BACK</code></td>
+<td>冲过头再回来</td>
+<td>数字跳动</td>
+</tr>
+<tr>
+<td><code>TRANS_ELASTIC</code></td>
+<td>弹簧，来回震几下</td>
+<td>按钮弹回</td>
+</tr>
+<tr>
+<td><code>TRANS_BOUNCE</code></td>
+<td>球落地那种弹跳</td>
+<td>掉落物</td>
+</tr>
+<tr>
+<td><code>EASE_OUT</code></td>
+<td>开头快，结尾慢</td>
+<td>出现、到达。UI 反馈九成用它</td>
+</tr>
+<tr>
+<td><code>EASE_IN</code></td>
+<td>开头慢，结尾快</td>
+<td>消失、离开</td>
+</tr>
+</tbody>
+</table>
+<p>还有 QUAD、CUBIC、EXPO 等，都是"越来越急"的不同程度。第 8 步会让你换着试。</p>
+<h3 id="5">5. 串起来、叠起来</h3>
+<p>一个 Tween 可以排很多步，默认一步做完再做下一步。<code>tween.parallel()</code> 让下一步和上一步同时跑；<code>tween.set_parallel(true)</code> 之后加的步骤全部同时跑，<code>set_parallel(false)</code> 改回顺序。<code>tween_interval(0.4)</code> 空等 0.4 秒；<code>tween_callback(函数)</code> 轮到它时调用函数，传函数本身，不加括号。属性名写成 <code>"modulate:a"</code> 只动一个分量；<code>.from(值)</code> 指定起点，不写就从当前值开始。本课 <code>_show_result()</code> 把这些全用了一遍。</p>
+<h3 id="6">6. 两个坑：叠加与缩放中心</h3>
+<p><strong>叠加。</strong> 快速点两下，第一下的弹跳还没播完，第二下又创建了一个 Tween，两个同时在改 <code>scale</code>，画面就会抖或者卡在半路。解决办法：把 Tween 存进变量，新建之前先把旧的 <code>kill()</code>。对已经播完的 Tween 调 <code>kill()</code> 不会报错，往它上面继续加步骤才会，所以每次动画都要 <code>create_tween()</code> 新建。</p>
+<p><strong>缩放中心。</strong> Control 节点（Label、Button 这些）默认绕自己的左上角缩放，放大时往右下方长，看着像歪了。把 <code>pivot_offset</code> 设成 <code>size / 2.0</code> 就绕中心了。Node2D 家族没这个问题。</p>
+<h3 id="7">7. 为什么要做这些动画？</h3>
+<p>同样的功能，有反馈和没反馈的手感完全不同。按钮弹一下、数字跳一下、结果滑进来，都是在告诉玩家"你的操作被接收了"。这类东西叫 game feel，成本很低、收益很大。养成习惯：每个玩家操作，至少给一个视觉反馈。</p>
+<h2 id="_4">动手操作：在编辑器里从零搭建</h2>
+<p>打开本课工程对照：</p>
+<div class="hl"><pre><span></span><code><span class="s2">&quot;/e/Tools/Godot_v4.7.2-stable_win64/Godot_v4.7.2-stable_win64.exe&quot;</span><span class="w"> </span>--editor<span class="w"> </span>--path<span class="w"> </span>lessons/03_timer_and_tween
+</code></pre></div>
+
+<h3 id="1">第 1 步：新建工程</h3>
+<p>项目管理器里「创建」，项目名 <code>my_timer_tween</code>，渲染器选「兼容」。</p>
+<h3 id="2">第 2 步：搭场景</h3>
+<p>「场景」面板点「2D 场景」，根节点改名 <code>Main</code>。按下表添加子节点。注意 <code>ComboTimer</code> 要先选中 <code>Counter</code> 再按 Ctrl+A，它是 <code>Counter</code> 的子节点：</p>
+<table>
+<thead>
+<tr>
+<th>节点名</th>
+<th>类型</th>
+<th>父节点</th>
+<th>检查器里要改的属性</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Counter</code></td>
+<td><code>Node</code></td>
+<td>Main</td>
+<td>无</td>
+</tr>
+<tr>
+<td><code>ComboTimer</code></td>
+<td><code>Timer</code></td>
+<td><strong>Counter</strong></td>
+<td>Wait Time <code>0.8</code>；One Shot 勾上</td>
+</tr>
+<tr>
+<td><code>RoundTimer</code></td>
+<td><code>Timer</code></td>
+<td>Main</td>
+<td>Wait Time <code>10</code>；One Shot 勾上；Autostart 勾上</td>
+</tr>
+<tr>
+<td><code>ScoreLabel</code></td>
+<td><code>Label</code></td>
+<td>Main</td>
+<td>Text <code>分数：0</code>；Font Size <code>48</code></td>
+</tr>
+<tr>
+<td><code>TimeLabel</code></td>
+<td><code>Label</code></td>
+<td>Main</td>
+<td>Text <code>剩余 10.0 秒</code>；Font Size <code>28</code></td>
+</tr>
+<tr>
+<td><code>ComboLabel</code></td>
+<td><code>Label</code></td>
+<td>Main</td>
+<td>Text <code>连击 x0</code>；Font Size <code>28</code></td>
+</tr>
+<tr>
+<td><code>AddButton</code></td>
+<td><code>Button</code></td>
+<td>Main</td>
+<td>Text <code>点我 +1</code>；Font Size <code>28</code>；Focus → Mode <code>None</code></td>
+</tr>
+<tr>
+<td><code>ResultLabel</code></td>
+<td><code>Label</code></td>
+<td>Main</td>
+<td>Text <code>时间到！</code>；Font Size <code>36</code>；点节点名右边的眼睛图标隐藏</td>
+</tr>
+<tr>
+<td><code>RestartButton</code></td>
+<td><code>Button</code></td>
+<td>Main</td>
+<td>Text <code>再来一局 (R)</code>；Font Size <code>28</code>；Focus Mode <code>None</code>；同样隐藏</td>
+</tr>
+<tr>
+<td><code>HintLabel</code></td>
+<td><code>Label</code></td>
+<td>Main</td>
+<td>Text <code>空格或点按钮加分。10 秒内尽量多点，连续点击不间断就有连击，每 5 连击额外 +5。</code>；Font Size <code>22</code></td>
+</tr>
+</tbody>
+</table>
+<p>隐藏的节点在编辑器里还能选中编辑，只是运行时不显示。位置在检查器「Layout → Transform」里改，参考值：ScoreLabel (24, 24)，TimeLabel (24, 110)，ComboLabel (24, 150)，AddButton (24, 220) 大小 240 × 60，ResultLabel (24, 320) 宽 700，RestartButton (24, 400) 大小 240 × 60，HintLabel 放底部。</p>
+<p>Ctrl+S 保存为 <code>res://scenes/main.tscn</code>。</p>
+<h3 id="3">第 3 步：配置输入映射</h3>
+<p>「项目 → 项目设置 → 输入映射」，添加 <code>add_score</code> 绑定空格，<code>restart</code> 绑定 R。做法和第 02 课一样。</p>
+<h3 id="4-countergd">第 4 步：写 counter.gd</h3>
+<p>选中 <code>Counter</code>，「附加脚本」，路径 <code>res://scripts/counter.gd</code>，粘入「代码逐行讲解」里的 <code>counter.gd</code> 全文。注意它在 <code>_ready</code> 里用代码连接了 <code>ComboTimer</code> 的 <code>timeout</code>。</p>
+<h3 id="5-main">第 5 步：给 Main 挂脚本</h3>
+<p>选中 <code>Main</code>，「附加脚本」，路径 <code>res://scripts/main.gd</code>。先只写 <code># ---------- 下面全是动画 ----------</code> 之前的部分，三个动画函数先各写一行 <code>pass</code> 占位（<code>pass</code> 的意思是"什么都不做"，函数体不能为空）。<code>_show_result()</code> 里暂时直接把 <code>result_label</code> 和 <code>restart_button</code> 的 <code>visible</code> 设为 true。保存。</p>
+<h3 id="6-roundtimer">第 6 步：在编辑器里连接 RoundTimer 的信号</h3>
+<ol>
+<li>选中 <code>RoundTimer</code>，右侧切到「节点」标签。</li>
+<li>双击 <code>timeout()</code>，目标选 <code>Main</code>，接收方法保持 <code>_on_round_timer_timeout</code>，点「连接」。</li>
+<li>编辑器跳到 <code>main.gd</code>。如果它生成了一个新的空函数，删掉它，你已经粘进去一个同名的了，只能有一个。</li>
+</ol>
+<h3 id="7_1">第 7 步：运行测试</h3>
+<p>F5，第一次选主场景 <code>main.tscn</code>。依次试：</p>
+<ul>
+<li>时间从 10.0 往下走。</li>
+<li>快速点按钮，连击往上涨，第 5、10 下多加 5 分。</li>
+<li>停 1 秒不点，连击归零，分数不变。</li>
+<li>10 秒到，按钮变灰，出现「时间到！最终分数 N」和「再来一局」。</li>
+<li>点「再来一局」或按 R，一切归零重新计时。</li>
+</ul>
+<p>这一步能跑通，说明 Timer 和信号都对了。先把逻辑跑对再加动画，两类问题才不会混在一起。</p>
+<h3 id="8">第 8 步：加动画，边加边试</h3>
+<p>把三个 <code>pass</code> 函数依次换成「代码逐行讲解」里的完整版，每换一个就 F5 看一次：按钮弹跳、分数跳动、结果滑入。别忘了 <code>_ready()</code> 里那两行 <code>pivot_offset</code>。</p>
+<p>都好了之后做个实验：把 <code>_bounce_button()</code> 里的 <code>TRANS_ELASTIC</code> 换成 <code>TRANS_BOUNCE</code>、<code>TRANS_BACK</code>、<code>TRANS_SINE</code> 各跑一次，再把 <code>EASE_OUT</code> 换成 <code>EASE_IN</code> 看看。两分钟的实验比看十遍表格有用。</p>
+<h2 id="_5">代码逐行讲解</h2>
+<h3 id="countergd">counter.gd</h3>
+<p>完整代码在 <a href="scripts/counter.gd">scripts/counter.gd</a>：</p>
+<div class="hl"><pre><span></span><code><span class="k">class_name</span><span class="w"> </span><span class="n">Counter</span>
+<span class="k">extends</span><span class="w"> </span><span class="n">Node</span>
+
+<span class="k">signal</span><span class="w"> </span><span class="n">score_changed</span><span class="p">(</span><span class="n">new_score</span><span class="p">:</span><span class="w"> </span><span class="nb nb-Type">int</span><span class="p">)</span>
+<span class="k">signal</span><span class="w"> </span><span class="n">combo_changed</span><span class="p">(</span><span class="n">new_combo</span><span class="p">:</span><span class="w"> </span><span class="nb nb-Type">int</span><span class="p">)</span>
+
+<span class="err">@</span><span class="k">export</span><span class="w"> </span><span class="k">var</span><span class="w"> </span><span class="n">combo_every</span><span class="p">:</span><span class="w"> </span><span class="nb nb-Type">int</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">5</span>
+<span class="err">@</span><span class="k">export</span><span class="w"> </span><span class="k">var</span><span class="w"> </span><span class="n">combo_bonus</span><span class="p">:</span><span class="w"> </span><span class="nb nb-Type">int</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">5</span>
+
+<span class="k">var</span><span class="w"> </span><span class="n">score</span><span class="p">:</span><span class="w"> </span><span class="nb nb-Type">int</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">:</span>
+<span class="w">    </span><span class="n">set</span><span class="p">(</span><span class="n">value</span><span class="p">):</span>
+<span class="w">        </span><span class="n">score</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">value</span>
+<span class="w">        </span><span class="n">score_changed</span><span class="o">.</span><span class="n">emit</span><span class="p">(</span><span class="n">score</span><span class="p">)</span>
+
+<span class="k">var</span><span class="w"> </span><span class="n">combo</span><span class="p">:</span><span class="w"> </span><span class="nb nb-Type">int</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">:</span>
+<span class="w">    </span><span class="n">set</span><span class="p">(</span><span class="n">value</span><span class="p">):</span>
+<span class="w">        </span><span class="n">combo</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">value</span>
+<span class="w">        </span><span class="n">combo_changed</span><span class="o">.</span><span class="n">emit</span><span class="p">(</span><span class="n">combo</span><span class="p">)</span>
+
+<span class="err">@</span><span class="k">onready</span><span class="w"> </span><span class="k">var</span><span class="w"> </span><span class="n">combo_timer</span><span class="p">:</span><span class="w"> </span><span class="n">Timer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">$</span><span class="n">ComboTimer</span>
+
+
+<span class="k">func</span><span class="w"> </span><span class="n">_ready</span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nb nb-Type">void</span><span class="p">:</span>
+<span class="w">    </span><span class="n">combo_timer</span><span class="o">.</span><span class="n">timeout</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">_on_combo_timer_timeout</span><span class="p">)</span>
+
+
+<span class="k">func</span><span class="w"> </span><span class="n">add</span><span class="p">(</span><span class="n">amount</span><span class="p">:</span><span class="w"> </span><span class="nb nb-Type">int</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nb nb-Type">void</span><span class="p">:</span>
+<span class="w">    </span><span class="n">combo</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span>
+<span class="w">    </span><span class="k">var</span><span class="w"> </span><span class="n">gained</span><span class="p">:</span><span class="w"> </span><span class="nb nb-Type">int</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">amount</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">combo</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="n">combo_every</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">:</span>
+<span class="w">        </span><span class="n">gained</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">combo_bonus</span>
+<span class="w">    </span><span class="n">score</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">gained</span>
+<span class="w">    </span><span class="n">combo_timer</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
+
+
+<span class="k">func</span><span class="w"> </span><span class="n">reset</span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nb nb-Type">void</span><span class="p">:</span>
+<span class="w">    </span><span class="n">combo_timer</span><span class="o">.</span><span class="n">stop</span><span class="p">()</span>
+<span class="w">    </span><span class="n">combo</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span>
+<span class="w">    </span><span class="n">score</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span>
+
+
+<span class="k">func</span><span class="w"> </span><span class="n">_on_combo_timer_timeout</span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nb nb-Type">void</span><span class="p">:</span>
+<span class="w">    </span><span class="n">combo</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span>
+</code></pre></div>
+
+<p><strong><code>signal combo_changed(new_combo: int)</code></strong> 和第 02 课的 <code>score_changed</code> 一样，<code>combo</code> 也用 setter 发信号。Counter 依然只管数据，不碰界面。</p>
+<p><strong><code>@onready var combo_timer: Timer = $ComboTimer</code></strong> <code>ComboTimer</code> 是 <code>Counter</code> 的子节点，所以在这里用 <code>$ComboTimer</code> 就能拿到。<code>Main</code> 完全不知道它的存在，Counter 自己管自己的时间。</p>
+<p><strong><code>combo_timer.timeout.connect(_on_combo_timer_timeout)</code></strong> 用代码连接 Timer 的 <code>timeout</code>。超时就把连击归零。</p>
+<p><strong><code>if combo % combo_every == 0</code></strong> <code>%</code> 是取余数，<code>combo % 5 == 0</code> 就是"连击是 5 的倍数"。先把这次一共得多少分算进 <code>gained</code>，最后一次性 <code>score += gained</code>，这样 <code>score_changed</code> 只发一次，Label 只跳一次。</p>
+<p><strong><code>combo_timer.start()</code></strong> 连击判定的核心：每次加分都让计时器从头数。</p>
+<p><strong><code>combo_timer.stop()</code></strong> 重置时先停计时器。不停的话，它可能在你清零之后才超时，又把 <code>combo</code> 设一次 0。养成习惯：重置状态时把相关的计时器一起停掉。</p>
+<h3 id="maingd">main.gd</h3>
+<p>完整代码在 <a href="scripts/main.gd">scripts/main.gd</a>，关键段落：</p>
+<div class="hl"><pre><span></span><code><span class="k">func</span><span class="w"> </span><span class="n">_process</span><span class="p">(</span><span class="n">_delta</span><span class="p">:</span><span class="w"> </span><span class="nb nb-Type">float</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nb nb-Type">void</span><span class="p">:</span>
+<span class="w">    </span><span class="n">time_label</span><span class="o">.</span><span class="n">text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;剩余 </span><span class="si">%.1f</span><span class="s2"> 秒&quot;</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="n">round_timer</span><span class="o">.</span><span class="n">time_left</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">Input</span><span class="o">.</span><span class="n">is_action_just_pressed</span><span class="p">(</span><span class="s2">&quot;add_score&quot;</span><span class="p">)</span><span class="w"> </span><span class="ow">and</span><span class="w"> </span><span class="ow">not</span><span class="w"> </span><span class="n">add_button</span><span class="o">.</span><span class="n">disabled</span><span class="p">:</span>
+<span class="w">        </span><span class="n">_on_add_button_pressed</span><span class="p">()</span>
+</code></pre></div>
+
+<p><code>time_left</code> 每帧读一次，显示倒计时。空格和按钮走同一个函数，这样键盘也有弹跳动画。<code>not add_button.disabled</code> 保证回合结束后空格也无效，和按钮变灰保持一致。</p>
+<div class="hl"><pre><span></span><code><span class="k">func</span><span class="w"> </span><span class="n">_on_round_timer_timeout</span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nb nb-Type">void</span><span class="p">:</span>
+<span class="w">    </span><span class="n">add_button</span><span class="o">.</span><span class="n">disabled</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">true</span>
+<span class="w">    </span><span class="n">result_label</span><span class="o">.</span><span class="n">text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;时间到！最终分数 </span><span class="si">%d</span><span class="s2">&quot;</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="n">counter</span><span class="o">.</span><span class="n">score</span>
+<span class="w">    </span><span class="n">_show_result</span><span class="p">()</span>
+</code></pre></div>
+
+<p>这是第 6 步在编辑器里连的函数。<code>disabled = true</code> 让按钮变灰且不响应点击。</p>
+<div class="hl"><pre><span></span><code><span class="k">func</span><span class="w"> </span><span class="n">_start_round</span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nb nb-Type">void</span><span class="p">:</span>
+<span class="w">    </span><span class="n">counter</span><span class="o">.</span><span class="n">reset</span><span class="p">()</span>
+<span class="w">    </span><span class="n">result_label</span><span class="o">.</span><span class="n">visible</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">false</span>
+<span class="w">    </span><span class="n">restart_button</span><span class="o">.</span><span class="n">visible</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">false</span>
+<span class="w">    </span><span class="n">add_button</span><span class="o">.</span><span class="n">disabled</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">false</span>
+<span class="w">    </span><span class="n">round_timer</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
+</code></pre></div>
+
+<p>重开回合。它同时连在 <code>RestartButton.pressed</code> 上，也被 <code>_unhandled_input</code> 里的 R 键调用。两个入口，一份逻辑。</p>
+<div class="hl"><pre><span></span><code><span class="k">func</span><span class="w"> </span><span class="n">_bounce_button</span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nb nb-Type">void</span><span class="p">:</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">button_tween</span><span class="w"> </span><span class="ow">and</span><span class="w"> </span><span class="n">button_tween</span><span class="o">.</span><span class="n">is_valid</span><span class="p">():</span>
+<span class="w">        </span><span class="n">button_tween</span><span class="o">.</span><span class="n">kill</span><span class="p">()</span>
+<span class="w">    </span><span class="n">button_tween</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">create_tween</span><span class="p">()</span>
+<span class="w">    </span><span class="n">button_tween</span><span class="o">.</span><span class="n">tween_property</span><span class="p">(</span><span class="n">add_button</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;scale&quot;</span><span class="p">,</span><span class="w"> </span><span class="nb nb-Type">Vector2</span><span class="p">(</span><span class="mf">0.9</span><span class="p">,</span><span class="w"> </span><span class="mf">0.9</span><span class="p">),</span><span class="w"> </span><span class="mf">0.05</span><span class="p">)</span>
+<span class="w">    </span><span class="n">button_tween</span><span class="o">.</span><span class="n">tween_property</span><span class="p">(</span><span class="n">add_button</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;scale&quot;</span><span class="p">,</span><span class="w"> </span><span class="nb nb-Type">Vector2</span><span class="o">.</span><span class="n">ONE</span><span class="p">,</span><span class="w"> </span><span class="mf">0.25</span><span class="p">)</span><span class="w"> </span>\
+<span class="w">        </span><span class="o">.</span><span class="n">set_trans</span><span class="p">(</span><span class="n">Tween</span><span class="o">.</span><span class="n">TRANS_ELASTIC</span><span class="p">)</span><span class="o">.</span><span class="n">set_ease</span><span class="p">(</span><span class="n">Tween</span><span class="o">.</span><span class="n">EASE_OUT</span><span class="p">)</span>
+</code></pre></div>
+
+<p>前两行是防叠加：上一次的弹跳还没播完就先杀掉。然后两步顺序执行，0.05 秒缩到 90%，再 0.25 秒用弹簧曲线弹回 100%。<code>Vector2.ONE</code> 就是 <code>Vector2(1, 1)</code>。</p>
+<div class="hl"><pre><span></span><code><span class="w">    </span><span class="n">score_tween</span><span class="o">.</span><span class="n">parallel</span><span class="p">()</span><span class="o">.</span><span class="n">tween_property</span><span class="p">(</span><span class="n">score_label</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;modulate&quot;</span><span class="p">,</span><span class="w"> </span><span class="nb nb-Type">Color</span><span class="o">.</span><span class="n">WHITE</span><span class="p">,</span><span class="w"> </span><span class="mf">0.3</span><span class="p">)</span><span class="w"> </span>\
+<span class="w">        </span><span class="o">.</span><span class="n">from</span><span class="p">(</span><span class="nb nb-Type">Color</span><span class="o">.</span><span class="n">YELLOW</span><span class="p">)</span>
+</code></pre></div>
+
+<p><code>_punch_score_label()</code> 的最后一步。<code>parallel()</code> 让它和上一步"缩回"同时跑：颜色从黄变回白。<code>modulate</code> 是节点的整体染色，<code>Color.WHITE</code> 等于不染。<code>.from(Color.YELLOW)</code> 指定起点，不写的话起点是当前颜色（白），从白变白等于没动。</p>
+<div class="hl"><pre><span></span><code><span class="w">    </span><span class="k">var</span><span class="w"> </span><span class="n">tween</span><span class="p">:</span><span class="w"> </span><span class="n">Tween</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">create_tween</span><span class="p">()</span>
+<span class="w">    </span><span class="n">tween</span><span class="o">.</span><span class="n">set_parallel</span><span class="p">(</span><span class="bp">true</span><span class="p">)</span>
+<span class="w">    </span><span class="n">tween</span><span class="o">.</span><span class="n">tween_property</span><span class="p">(</span><span class="n">result_label</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;modulate:a&quot;</span><span class="p">,</span><span class="w"> </span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.4</span><span class="p">)</span>
+<span class="w">    </span><span class="n">tween</span><span class="o">.</span><span class="n">tween_property</span><span class="p">(</span><span class="n">result_label</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;position:y&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">RESULT_Y</span><span class="p">,</span><span class="w"> </span><span class="mf">0.4</span><span class="p">)</span><span class="w"> </span>\
+<span class="w">        </span><span class="o">.</span><span class="n">set_trans</span><span class="p">(</span><span class="n">Tween</span><span class="o">.</span><span class="n">TRANS_BACK</span><span class="p">)</span><span class="o">.</span><span class="n">set_ease</span><span class="p">(</span><span class="n">Tween</span><span class="o">.</span><span class="n">EASE_OUT</span><span class="p">)</span>
+<span class="w">    </span><span class="n">tween</span><span class="o">.</span><span class="n">set_parallel</span><span class="p">(</span><span class="bp">false</span><span class="p">)</span>
+<span class="w">    </span><span class="n">tween</span><span class="o">.</span><span class="n">tween_interval</span><span class="p">(</span><span class="mf">0.4</span><span class="p">)</span>
+<span class="w">    </span><span class="n">tween</span><span class="o">.</span><span class="n">tween_callback</span><span class="p">(</span><span class="n">restart_button</span><span class="o">.</span><span class="n">show</span><span class="p">)</span>
+</code></pre></div>
+
+<p><code>_show_result()</code> 的主体。淡入和下滑并行 0.4 秒，改回顺序，空等 0.4 秒，最后调 <code>restart_button.show</code> 让按钮出现。<code>RESULT_Y</code> 是脚本开头用 <code>const</code> 声明的常量，文字从它上方 40 像素滑下来。这个 Tween 没存变量，因为一局只会触发一次，不会叠加。</p>
+<h3 id="timer">Timer 和连接在场景文件里长什么样</h3>
+<p>打开 <a href="scenes/main.tscn">scenes/main.tscn</a>：</p>
+<div class="hl"><pre><span></span><code>[node name=&quot;ComboTimer&quot; type=&quot;Timer&quot; parent=&quot;Counter&quot;]
+wait_time = 0.8
+one_shot = true
+</code></pre></div>
+
+<p><code>parent="Counter"</code> 说明它是 <code>Counter</code> 的子节点。只有和默认值不同的属性才会写进文件，所以没勾 Autostart 的 <code>ComboTimer</code> 没有那一行。最后一行的 <code>[connection ...]</code> 是第 6 步在编辑器里连的 <code>timeout</code>，和第 02 课的按钮连接是一回事。</p>
+<h2 id="_6">练习题</h2>
+<ol>
+<li><strong>改时长，不写代码。</strong> 在检查器里把 <code>RoundTimer</code> 的 Wait Time 改成 5，<code>ComboTimer</code> 改成 0.4，感受连击变难。记得把 <code>HintLabel</code> 的文字也改对。</li>
+<li><strong>最后 3 秒变红。</strong> 剩余时间小于 3 秒时 <code>TimeLabel</code> 变红，重开后恢复。提示：第 02 课练习 2 用过的 <code>add_theme_color_override</code>。</li>
+<li><strong>连击越高，窗口越短。</strong> 连击每多 1 次，<code>ComboTimer</code> 的等待时间减 0.05 秒，最短 0.3 秒，重开时恢复 0.8。提示：<code>start()</code> 开始时会读当前的 <code>wait_time</code>。<code>maxf(a, b)</code> 返回两个浮点数里大的那个。</li>
+<li><strong>开场倒数。</strong> 游戏开始先显示「3」「2」「1」「开始！」各 1 秒，然后才开始计时。提示：取消 <code>RoundTimer</code> 的 Autostart，在 <code>_ready</code> 里用 <code>await</code>，倒数文字借用 <code>ResultLabel</code> 显示。</li>
+<li><strong>挑战：连击中断抖一下。</strong> 连击从 3 以上掉到 0 时，<code>ComboLabel</code> 左右抖动一下。提示：要记住上一次的连击数和 Label 原本的 x 坐标，用 <code>for</code> 循环往 Tween 里加四步。</li>
+</ol>
+<details>
+<summary>参考答案</summary>
+<p><strong>1.</strong> 检查器里改两个 Timer 的 Wait Time，再改 HintLabel 的 Text。这题是让你体会：时长放在节点属性里而不是写死在代码里，调起来有多快。</p>
+<p><strong>2.</strong> <code>_process</code> 里加：</p>
+<div class="hl"><pre><span></span><code><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">round_timer</span><span class="o">.</span><span class="n">time_left</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mf">3.0</span><span class="w"> </span><span class="ow">and</span><span class="w"> </span><span class="ow">not</span><span class="w"> </span><span class="n">round_timer</span><span class="o">.</span><span class="n">is_stopped</span><span class="p">():</span>
+<span class="w">        </span><span class="n">time_label</span><span class="o">.</span><span class="n">add_theme_color_override</span><span class="p">(</span><span class="s2">&quot;font_color&quot;</span><span class="p">,</span><span class="w"> </span><span class="nb nb-Type">Color</span><span class="o">.</span><span class="n">RED</span><span class="p">)</span>
+<span class="w">    </span><span class="k">else</span><span class="p">:</span>
+<span class="w">        </span><span class="n">time_label</span><span class="o">.</span><span class="n">remove_theme_color_override</span><span class="p">(</span><span class="s2">&quot;font_color&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<p>加 <code>not round_timer.is_stopped()</code> 是因为回合结束后 <code>time_left</code> 是 0，也小于 3，不加的话结束后一直是红的。</p>
+<p><strong>3.</strong> <code>counter.gd</code> 的 <code>add()</code> 里，<code>combo_timer.start()</code> 之前加一行；<code>reset()</code> 里恢复：</p>
+<div class="hl"><pre><span></span><code><span class="w">    </span><span class="n">combo_timer</span><span class="o">.</span><span class="n">wait_time</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">maxf</span><span class="p">(</span><span class="mf">0.3</span><span class="p">,</span><span class="w"> </span><span class="mf">0.8</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">combo</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">0.05</span><span class="p">)</span>
+<span class="w">    </span><span class="n">combo_timer</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
+</code></pre></div>
+
+<div class="hl"><pre><span></span><code><span class="k">func</span><span class="w"> </span><span class="n">reset</span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nb nb-Type">void</span><span class="p">:</span>
+<span class="w">    </span><span class="n">combo_timer</span><span class="o">.</span><span class="n">stop</span><span class="p">()</span>
+<span class="w">    </span><span class="n">combo_timer</span><span class="o">.</span><span class="n">wait_time</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.8</span>
+<span class="w">    </span><span class="n">combo</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span>
+<span class="w">    </span><span class="n">score</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span>
+</code></pre></div>
+
+<p>也可以直接写 <code>combo_timer.start(maxf(0.3, 0.8 - combo * 0.05))</code>。注意带参数的 <code>start(秒)</code> 不是"临时用一次"，它会把 <code>wait_time</code> 也改成这个值，所以 <code>reset()</code> 里恢复 0.8 那一行照样不能少。</p>
+<p><strong>4.</strong> 取消 <code>RoundTimer</code> 的 Autostart。<code>main.gd</code> 的 <code>_ready</code> 末尾加三行，再加一个函数：</p>
+<div class="hl"><pre><span></span><code><span class="w">    </span><span class="n">add_button</span><span class="o">.</span><span class="n">disabled</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">true</span>
+<span class="w">    </span><span class="n">await</span><span class="w"> </span><span class="n">_play_countdown</span><span class="p">()</span>
+<span class="w">    </span><span class="n">add_button</span><span class="o">.</span><span class="n">disabled</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">false</span>
+<span class="w">    </span><span class="n">round_timer</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
+
+
+<span class="k">func</span><span class="w"> </span><span class="n">_play_countdown</span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nb nb-Type">void</span><span class="p">:</span>
+<span class="w">    </span><span class="n">result_label</span><span class="o">.</span><span class="n">visible</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">true</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">text</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;3&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;2&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;1&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;开始！&quot;</span><span class="p">]:</span>
+<span class="w">        </span><span class="n">result_label</span><span class="o">.</span><span class="n">text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">text</span>
+<span class="w">        </span><span class="n">await</span><span class="w"> </span><span class="n">get_tree</span><span class="p">()</span><span class="o">.</span><span class="n">create_timer</span><span class="p">(</span><span class="mf">1.0</span><span class="p">)</span><span class="o">.</span><span class="n">timeout</span>
+<span class="w">    </span><span class="n">result_label</span><span class="o">.</span><span class="n">visible</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">false</span>
+</code></pre></div>
+
+<p><code>_play_countdown()</code> 里有 <code>await</code>，所以调用它的地方也要 <code>await</code>，否则 <code>_ready</code> 不会等它。用 <code>tween_callback</code> 加 <code>tween_interval</code> 也能写，有兴趣可以试。</p>
+<p><strong>5.</strong> <code>main.gd</code> 里加两个变量，<code>_ready</code> 里记下原始 x，改 <code>_on_counter_combo_changed</code>，再加一个函数：</p>
+<div class="hl"><pre><span></span><code><span class="k">var</span><span class="w"> </span><span class="n">last_combo</span><span class="p">:</span><span class="w"> </span><span class="nb nb-Type">int</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span>
+<span class="k">var</span><span class="w"> </span><span class="n">combo_label_x</span><span class="p">:</span><span class="w"> </span><span class="nb nb-Type">float</span>
+
+
+<span class="k">func</span><span class="w"> </span><span class="n">_ready</span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nb nb-Type">void</span><span class="p">:</span>
+<span class="w">    </span><span class="c1"># 其他不变，末尾加：</span>
+<span class="w">    </span><span class="n">combo_label_x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">combo_label</span><span class="o">.</span><span class="n">position</span><span class="o">.</span><span class="n">x</span>
+
+
+<span class="k">func</span><span class="w"> </span><span class="n">_on_counter_combo_changed</span><span class="p">(</span><span class="n">new_combo</span><span class="p">:</span><span class="w"> </span><span class="nb nb-Type">int</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nb nb-Type">void</span><span class="p">:</span>
+<span class="w">    </span><span class="n">combo_label</span><span class="o">.</span><span class="n">text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;连击 x</span><span class="si">%d</span><span class="s2">&quot;</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="n">new_combo</span>
+<span class="w">    </span><span class="n">combo_label</span><span class="o">.</span><span class="n">modulate</span><span class="o">.</span><span class="n">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1.0</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">new_combo</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="mf">0.4</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">new_combo</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="ow">and</span><span class="w"> </span><span class="n">last_combo</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">3</span><span class="p">:</span>
+<span class="w">        </span><span class="n">_shake_combo_label</span><span class="p">()</span>
+<span class="w">    </span><span class="n">last_combo</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">new_combo</span>
+
+
+<span class="k">func</span><span class="w"> </span><span class="n">_shake_combo_label</span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nb nb-Type">void</span><span class="p">:</span>
+<span class="w">    </span><span class="k">var</span><span class="w"> </span><span class="n">tween</span><span class="p">:</span><span class="w"> </span><span class="n">Tween</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">create_tween</span><span class="p">()</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">offset</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="p">[</span><span class="mf">8.0</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mf">8.0</span><span class="p">,</span><span class="w"> </span><span class="mf">4.0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">]:</span>
+<span class="w">        </span><span class="n">tween</span><span class="o">.</span><span class="n">tween_property</span><span class="p">(</span><span class="n">combo_label</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;position:x&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">combo_label_x</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">offset</span><span class="p">,</span><span class="w"> </span><span class="mf">0.04</span><span class="p">)</span>
+</code></pre></div>
+
+<p>四步顺序执行：右 8、左 8、右 4、回原位，每步 0.04 秒。抖动是最常用的"坏事发生了"反馈，以后受伤、失败都会用。</p>
+</details>
+<h2 id="_7">常见错误与排查</h2>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>原因</th>
+<th>解决</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>按钮弹跳时往右下方歪</td>
+<td>Control 默认绕左上角缩放</td>
+<td><code>_ready</code> 里 <code>add_button.pivot_offset = add_button.size / 2.0</code></td>
+</tr>
+<tr>
+<td>快速连点时按钮抖动或卡在半大不小</td>
+<td>多个 Tween 同时改同一个属性</td>
+<td>把 Tween 存进变量，新建前先 <code>kill()</code></td>
+</tr>
+<tr>
+<td>报 <code>Tween invalid. Either finished, or created outside scene tree</code></td>
+<td>往一个已经播完的 Tween 上继续加 <code>tween_property</code></td>
+<td>每次动画都 <code>create_tween()</code> 新建一个</td>
+</tr>
+<tr>
+<td>回合永远不结束</td>
+<td><code>RoundTimer</code> 没勾 Autostart，代码里也没 <code>start()</code></td>
+<td>勾上 Autostart</td>
+</tr>
+<tr>
+<td>时间到了但什么都没发生</td>
+<td>第 6 步连接时生成了第二个 <code>_on_round_timer_timeout</code>，或者目标选错了节点</td>
+<td>脚本里只留一个；「节点」面板里确认连接指向 <code>Main</code></td>
+</tr>
+<tr>
+<td>报 <code>Node not found: "ComboTimer"</code></td>
+<td>它被加到了 <code>Main</code> 下面而不是 <code>Counter</code> 下面</td>
+<td>「场景」面板里把它拖到 <code>Counter</code> 下</td>
+</tr>
+<tr>
+<td>「再来一局」和结果文字同时出现，没有等</td>
+<td><code>set_parallel(true)</code> 之后忘了 <code>set_parallel(false)</code></td>
+<td>加回去</td>
+</tr>
+<tr>
+<td>调试时写了一次 <code>round_timer.start(3)</code>，之后每一局都只剩 3 秒</td>
+<td>带参数的 <code>start(秒)</code> 会把 <code>wait_time</code> 改掉，不是临时的</td>
+<td>用完把 <code>wait_time</code> 改回来，或者只改检查器里的 Wait Time</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_8">下一课预告</h2>
+<p>第 04 课：<strong>阶段小项目「打地鼠」</strong>。目标在随机位置冒出来、限时消失、点中得分，有开始和结束界面。把前三课的节点、信号、输入、Timer、Tween 全部用上，做出第一个能拿给朋友玩的小游戏。</p>
+<nav class="bottom"><a href="../02_signals_and_input/README.html">← 上一课：第 02 课：信号与输入，点击计数器</a><span></span></nav>
+</div>
+</body>
+</html>

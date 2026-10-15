@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 01 课：Hello Godot，节点、场景与第一个脚本</title>
+<style>
+
+:root {
+  --bg: #ffffff; --fg: #24292f; --muted: #57606a; --border: #d0d7de;
+  --code-bg: #f6f8fa; --link: #0969da; --accent: #478cbf; --zebra: #f6f8fa;
+  --quote-bg: #f0f6fc; --summary-bg: #eef3f8;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1e1f22; --fg: #d6d9de; --muted: #9aa0a6; --border: #3a3d42;
+    --code-bg: #27292d; --link: #6cb6ff; --accent: #6fb3e0; --zebra: #25272b;
+    --quote-bg: #26303a; --summary-bg: #2b3138;
+  }
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); }
+body {
+  margin: 0; color: var(--fg); background: var(--bg);
+  font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", "Segoe UI", system-ui, sans-serif;
+  font-size: 16px; line-height: 1.75;
+}
+.page { max-width: 920px; margin: 0 auto; padding: 24px 20px 80px; }
+nav.top { display: flex; gap: 16px; flex-wrap: wrap; font-size: 14px; color: var(--muted);
+  border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 24px; }
+nav.top a { color: var(--muted); }
+nav.top a:hover { color: var(--link); }
+nav.bottom { display: flex; justify-content: space-between; gap: 16px; margin-top: 48px;
+  padding-top: 16px; border-top: 1px solid var(--border); font-size: 15px; }
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+h1 { font-size: 2em; line-height: 1.3; border-bottom: 2px solid var(--accent); padding-bottom: 8px; margin: 0 0 16px; }
+h2 { font-size: 1.5em; margin: 2.2em 0 0.8em; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+h3 { font-size: 1.2em; margin: 1.8em 0 0.6em; }
+p { margin: 0 0 1em; }
+ul, ol { padding-left: 1.6em; }
+li { margin: 0.25em 0; }
+li > p { margin: 0.3em 0; }
+blockquote { margin: 0 0 1em; padding: 10px 16px; background: var(--quote-bg);
+  border-left: 4px solid var(--accent); color: var(--muted); border-radius: 0 6px 6px 0; }
+blockquote p { margin: 0; }
+code, pre { font-family: Consolas, "Cascadia Code", "JetBrains Mono", "Noto Sans Mono CJK SC", monospace; }
+code { background: var(--code-bg); padding: 2px 6px; border-radius: 4px; font-size: 0.9em; }
+pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px;
+  padding: 14px 16px; overflow-x: auto; line-height: 1.55; margin: 0 0 1.2em; tab-size: 4; }
+pre code { background: none; padding: 0; font-size: 0.92em; }
+.hl { margin: 0 0 1.2em; }
+.hl pre { margin: 0; }
+/* Pygments 的 GDScript 词法不认识 @export 这类注解，会把 @ 标成错误并画红框，这里取消 */
+.hl .err { border: none !important; background: none !important; color: inherit !important; }
+table { border-collapse: collapse; width: 100%; margin: 0 0 1.4em; font-size: 0.95em; display: block; overflow-x: auto; }
+th, td { border: 1px solid var(--border); padding: 8px 12px; text-align: left; vertical-align: top; }
+th { background: var(--summary-bg); }
+tbody tr:nth-child(even) { background: var(--zebra); }
+img { max-width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--border); display: block; margin: 0 0 1.4em; }
+details { border: 1px solid var(--border); border-radius: 8px; padding: 0 16px; margin: 0 0 1.4em; }
+details > summary { cursor: pointer; font-weight: 600; padding: 10px 0; }
+details[open] > summary { border-bottom: 1px solid var(--border); margin-bottom: 12px; }
+details.toc { padding: 0 16px; }
+details.toc ul { margin: 0 0 12px; }
+hr { border: 0; border-top: 1px solid var(--border); margin: 2em 0; }
+strong { font-weight: 650; }
+kbd { border: 1px solid var(--border); border-radius: 4px; padding: 1px 6px; font-size: 0.9em; background: var(--code-bg); }
+@media (max-width: 640px) { body { font-size: 15px; } .page { padding: 16px 14px 60px; } h1 { font-size: 1.6em; } }
+
+pre { line-height: 125%; }
+td.linenos .normal { color: #666666; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: #666666; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.hl .hll { background-color: #ffffcc }
+.hl { background: #f0f0f0; }
+.hl .c { color: #60A0B0; font-style: italic } /* Comment */
+.hl .err { border: 1px solid #F00 } /* Error */
+.hl .k { color: #007020; font-weight: bold } /* Keyword */
+.hl .o { color: #666 } /* Operator */
+.hl .ch { color: #60A0B0; font-style: italic } /* Comment.Hashbang */
+.hl .cm { color: #60A0B0; font-style: italic } /* Comment.Multiline */
+.hl .cp { color: #007020 } /* Comment.Preproc */
+.hl .cpf { color: #60A0B0; font-style: italic } /* Comment.PreprocFile */
+.hl .c1 { color: #60A0B0; font-style: italic } /* Comment.Single */
+.hl .cs { color: #60A0B0; background-color: #FFF0F0 } /* Comment.Special */
+.hl .gd { color: #A00000 } /* Generic.Deleted */
+.hl .ge { font-style: italic } /* Generic.Emph */
+.hl .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.hl .gr { color: #F00 } /* Generic.Error */
+.hl .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.hl .gi { color: #00A000 } /* Generic.Inserted */
+.hl .go { color: #888 } /* Generic.Output */
+.hl .gp { color: #C65D09; font-weight: bold } /* Generic.Prompt */
+.hl .gs { font-weight: bold } /* Generic.Strong */
+.hl .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.hl .gt { color: #04D } /* Generic.Traceback */
+.hl .kc { color: #007020; font-weight: bold } /* Keyword.Constant */
+.hl .kd { color: #007020; font-weight: bold } /* Keyword.Declaration */
+.hl .kn { color: #007020; font-weight: bold } /* Keyword.Namespace */
+.hl .kp { color: #007020 } /* Keyword.Pseudo */
+.hl .kr { color: #007020; font-weight: bold } /* Keyword.Reserved */
+.hl .kt { color: #902000 } /* Keyword.Type */
+.hl .m { color: #40A070 } /* Literal.Number */
+.hl .s { color: #4070A0 } /* Literal.String */
+.hl .na { color: #4070A0 } /* Name.Attribute */
+.hl .nb { color: #007020 } /* Name.Builtin */
+.hl .nc { color: #0E84B5; font-weight: bold } /* Name.Class */
+.hl .no { color: #60ADD5 } /* Name.Constant */
+.hl .nd { color: #555; font-weight: bold } /* Name.Decorator */
+.hl .ni { color: #D55537; font-weight: bold } /* Name.Entity */
+.hl .ne { color: #007020 } /* Name.Exception */
+.hl .nf { color: #06287E } /* Name.Function */
+.hl .nl { color: #002070; font-weight: bold } /* Name.Label */
+.hl .nn { color: #0E84B5; font-weight: bold } /* Name.Namespace */
+.hl .nt { color: #062873; font-weight: bold } /* Name.Tag */
+.hl .nv { color: #BB60D5 } /* Name.Variable */
+.hl .ow { color: #007020; font-weight: bold } /* Operator.Word */
+.hl .w { color: #BBB } /* Text.Whitespace */
+.hl .mb { color: #40A070 } /* Literal.Number.Bin */
+.hl .mf { color: #40A070 } /* Literal.Number.Float */
+.hl .mh { color: #40A070 } /* Literal.Number.Hex */
+.hl .mi { color: #40A070 } /* Literal.Number.Integer */
+.hl .mo { color: #40A070 } /* Literal.Number.Oct */
+.hl .sa { color: #4070A0 } /* Literal.String.Affix */
+.hl .sb { color: #4070A0 } /* Literal.String.Backtick */
+.hl .sc { color: #4070A0 } /* Literal.String.Char */
+.hl .dl { color: #4070A0 } /* Literal.String.Delimiter */
+.hl .sd { color: #4070A0; font-style: italic } /* Literal.String.Doc */
+.hl .s2 { color: #4070A0 } /* Literal.String.Double */
+.hl .se { color: #4070A0; font-weight: bold } /* Literal.String.Escape */
+.hl .sh { color: #4070A0 } /* Literal.String.Heredoc */
+.hl .si { color: #70A0D0; font-style: italic } /* Literal.String.Interpol */
+.hl .sx { color: #C65D09 } /* Literal.String.Other */
+.hl .sr { color: #235388 } /* Literal.String.Regex */
+.hl .s1 { color: #4070A0 } /* Literal.String.Single */
+.hl .ss { color: #517918 } /* Literal.String.Symbol */
+.hl .bp { color: #007020 } /* Name.Builtin.Pseudo */
+.hl .fm { color: #06287E } /* Name.Function.Magic */
+.hl .vc { color: #BB60D5 } /* Name.Variable.Class */
+.hl .vg { color: #BB60D5 } /* Name.Variable.Global */
+.hl .vi { color: #BB60D5 } /* Name.Variable.Instance */
+.hl .vm { color: #BB60D5 } /* Name.Variable.Magic */
+.hl .il { color: #40A070 } /* Literal.Number.Integer.Long */
+@media (prefers-color-scheme: dark) {
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.hl .hll { background-color: #49483e }
+.hl { background: #272822; color: #F8F8F2 }
+.hl .c { color: #959077 } /* Comment */
+.hl .err { color: #ED007E; background-color: #1E0010 } /* Error */
+.hl .esc { color: #F8F8F2 } /* Escape */
+.hl .g { color: #F8F8F2 } /* Generic */
+.hl .k { color: #66D9EF } /* Keyword */
+.hl .l { color: #AE81FF } /* Literal */
+.hl .n { color: #F8F8F2 } /* Name */
+.hl .o { color: #FF4689 } /* Operator */
+.hl .x { color: #F8F8F2 } /* Other */
+.hl .p { color: #F8F8F2 } /* Punctuation */
+.hl .ch { color: #959077 } /* Comment.Hashbang */
+.hl .cm { color: #959077 } /* Comment.Multiline */
+.hl .cp { color: #959077 } /* Comment.Preproc */
+.hl .cpf { color: #959077 } /* Comment.PreprocFile */
+.hl .c1 { color: #959077 } /* Comment.Single */
+.hl .cs { color: #959077 } /* Comment.Special */
+.hl .gd { color: #FF4689 } /* Generic.Deleted */
+.hl .ge { color: #F8F8F2; font-style: italic } /* Generic.Emph */
+.hl .ges { color: #F8F8F2; font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.hl .gr { color: #F8F8F2 } /* Generic.Error */
+.hl .gh { color: #F8F8F2 } /* Generic.Heading */
+.hl .gi { color: #A6E22E } /* Generic.Inserted */
+.hl .go { color: #66D9EF } /* Generic.Output */
+.hl .gp { color: #FF4689; font-weight: bold } /* Generic.Prompt */
+.hl .gs { color: #F8F8F2; font-weight: bold } /* Generic.Strong */
+.hl .gu { color: #959077 } /* Generic.Subheading */
+.hl .gt { color: #F8F8F2 } /* Generic.Traceback */
+.hl .kc { color: #66D9EF } /* Keyword.Constant */
+.hl .kd { color: #66D9EF } /* Keyword.Declaration */
+.hl .kn { color: #FF4689 } /* Keyword.Namespace */
+.hl .kp { color: #66D9EF } /* Keyword.Pseudo */
+.hl .kr { color: #66D9EF } /* Keyword.Reserved */
+.hl .kt { color: #66D9EF } /* Keyword.Type */
+.hl .ld { color: #E6DB74 } /* Literal.Date */
+.hl .m { color: #AE81FF } /* Literal.Number */
+.hl .s { color: #E6DB74 } /* Literal.String */
+.hl .na { color: #A6E22E } /* Name.Attribute */
+.hl .nb { color: #F8F8F2 } /* Name.Builtin */
+.hl .nc { color: #A6E22E } /* Name.Class */
+.hl .no { color: #66D9EF } /* Name.Constant */
+.hl .nd { color: #A6E22E } /* Name.Decorator */
+.hl .ni { color: #F8F8F2 } /* Name.Entity */
+.hl .ne { color: #A6E22E } /* Name.Exception */
+.hl .nf { color: #A6E22E } /* Name.Function */
+.hl .nl { color: #F8F8F2 } /* Name.Label */
+.hl .nn { color: #F8F8F2 } /* Name.Namespace */
+.hl .nx { color: #A6E22E } /* Name.Other */
+.hl .py { color: #F8F8F2 } /* Name.Property */
+.hl .nt { color: #FF4689 } /* Name.Tag */
+.hl .nv { color: #F8F8F2 } /* Name.Variable */
+.hl .ow { color: #FF4689 } /* Operator.Word */
+.hl .pm { color: #F8F8F2 } /* Punctuation.Marker */
+.hl .w { color: #F8F8F2 } /* Text.Whitespace */
+.hl .mb { color: #AE81FF } /* Literal.Number.Bin */
+.hl .mf { color: #AE81FF } /* Literal.Number.Float */
+.hl .mh { color: #AE81FF } /* Literal.Number.Hex */
+.hl .mi { color: #AE81FF } /* Literal.Number.Integer */
+.hl .mo { color: #AE81FF } /* Literal.Number.Oct */
+.hl .sa { color: #E6DB74 } /* Literal.String.Affix */
+.hl .sb { color: #E6DB74 } /* Literal.String.Backtick */
+.hl .sc { color: #E6DB74 } /* Literal.String.Char */
+.hl .dl { color: #E6DB74 } /* Literal.String.Delimiter */
+.hl .sd { color: #E6DB74 } /* Literal.String.Doc */
+.hl .s2 { color: #E6DB74 } /* Literal.String.Double */
+.hl .se { color: #AE81FF } /* Literal.String.Escape */
+.hl .sh { color: #E6DB74 } /* Literal.String.Heredoc */
+.hl .si { color: #E6DB74 } /* Literal.String.Interpol */
+.hl .sx { color: #E6DB74 } /* Literal.String.Other */
+.hl .sr { color: #E6DB74 } /* Literal.String.Regex */
+.hl .s1 { color: #E6DB74 } /* Literal.String.Single */
+.hl .ss { color: #E6DB74 } /* Literal.String.Symbol */
+.hl .bp { color: #F8F8F2 } /* Name.Builtin.Pseudo */
+.hl .fm { color: #A6E22E } /* Name.Function.Magic */
+.hl .vc { color: #F8F8F2 } /* Name.Variable.Class */
+.hl .vg { color: #F8F8F2 } /* Name.Variable.Global */
+.hl .vi { color: #F8F8F2 } /* Name.Variable.Instance */
+.hl .vm { color: #F8F8F2 } /* Name.Variable.Magic */
+.hl .il { color: #AE81FF } /* Literal.Number.Integer.Long */
+}
+</style>
+</head>
+<body>
+<div class="page">
+<nav class="top"><a href="../../README.html">课程总览</a> · <a href="../../docs/concepts.html">概念速查</a> · <span>本页由 tools/build_html.py 从同目录的 README.md 生成</span></nav>
+<h1 id="01-hello-godot">第 01 课：Hello Godot，节点、场景与第一个脚本</h1>
+<details class="toc"><summary>目录</summary><div class="toc">
+<ul>
+<li><a href="#_1">本课目标</a></li>
+<li><a href="#_2">最终效果</a></li>
+<li><a href="#_3">核心概念</a><ul>
+<li><a href="#1-nodegodot">1. 节点（Node）：Godot 的乐高积木</a></li>
+<li><a href="#2-scene">2. 场景（Scene）：节点组成的树</a></li>
+<li><a href="#3-scenetree">3. 场景树（SceneTree）：运行时的那棵大树</a></li>
+<li><a href="#4-script">4. 脚本（Script）：给节点加行为</a></li>
+<li><a href="#5">5. 生命周期回调</a></li>
+</ul>
+</li>
+<li><a href="#_4">动手操作：在编辑器里从零搭建</a><ul>
+<li><a href="#1">第 1 步：新建工程</a></li>
+<li><a href="#2">第 2 步：新建场景和根节点</a></li>
+<li><a href="#3">第 3 步：添加子节点</a></li>
+<li><a href="#4">第 4 步：设置属性</a></li>
+<li><a href="#5_1">第 5 步：挂脚本</a></li>
+<li><a href="#6">第 6 步：运行</a></li>
+</ul>
+</li>
+<li><a href="#_5">代码逐行讲解</a></li>
+<li><a href="#_6">练习题</a></li>
+<li><a href="#_7">常见错误与排查</a></li>
+<li><a href="#_8">下一课预告</a></li>
+</ul>
+</div>
+</details>
+
+<blockquote>
+<p>阶段 0 · 入门 ｜ 预计用时 40 分钟 ｜ 前置条件：已安装 Godot 4.7.2</p>
+</blockquote>
+<h2 id="_1">本课目标</h2>
+<p>学完这一课，你能：</p>
+<ul>
+<li>说清楚 Godot 里<strong>节点、场景、场景树</strong>三者的关系</li>
+<li>在编辑器里新建场景、添加节点、调属性、挂脚本、运行</li>
+<li>理解 <code>_ready()</code> 和 <code>_process(delta)</code> 什么时候被调用，<code>delta</code> 是什么</li>
+<li>写出第一个带静态类型的 GDScript，并用 <code>$</code> 引用子节点</li>
+</ul>
+<h2 id="_2">最终效果</h2>
+<p>运行后，窗口左上角显示「Hello Godot!」和已运行的秒数，窗口中央一个蓝色三角图标匀速旋转。</p>
+<p><img alt="第 01 课运行效果" src="../../docs/images/01_preview.png" /></p>
+<h2 id="_3">核心概念</h2>
+<h3 id="1-nodegodot">1. 节点（Node）：Godot 的乐高积木</h3>
+<p>Godot 里所有东西都是节点。一张图是 <code>Sprite2D</code> 节点，一段文字是 <code>Label</code> 节点，一个倒计时是 <code>Timer</code> 节点。每种节点只做一件事，带着自己的属性（位置、贴图、文字……）和行为。</p>
+<h3 id="2-scene">2. 场景（Scene）：节点组成的树</h3>
+<p>把节点按父子关系组装起来，保存成 <code>.tscn</code> 文件，就是一个场景。本课的场景长这样：</p>
+<div class="hl"><pre><span></span><code>Main (Node2D)        ← 根节点，代表&quot;整体&quot;，脚本挂在这里
+├── Icon (Sprite2D)  ← 显示图片
+└── Label (Label)    ← 显示文字
+</code></pre></div>
+
+<p>子节点跟着父节点动：父节点移动、旋转、缩放，子节点一起变。</p>
+<p><strong>为什么这么设计？</strong> 这叫"组合优于继承"。复杂的东西由简单节点拼出来，而不是写一个巨大的类。好处有两个：</p>
+<ul>
+<li>一个场景可以被别的场景反复实例化。以后玩家、子弹、敌人都会是独立场景。</li>
+<li>美术和策划可以在编辑器里拼节点、调参数，不用碰代码。</li>
+</ul>
+<h3 id="3-scenetree">3. 场景树（SceneTree）：运行时的那棵大树</h3>
+<p>按 F5 运行游戏时，Godot 把主场景挂到一棵全局的树上，这棵树就是场景树。节点只有在树里才会被"驱动"：每帧收到 <code>_process</code>、接收输入、被画到屏幕上。节点不在树里就像没插电。</p>
+<h3 id="4-script">4. 脚本（Script）：给节点加行为</h3>
+<p>脚本是挂在节点上的 <code>.gd</code> 文件。第一行 <code>extends Node2D</code> 的意思是：这个脚本"就是"一个 Node2D，自动拥有 Node2D 的所有属性和方法（<code>position</code>、<code>rotation_degrees</code> 等），你在它的基础上扩展。</p>
+<h3 id="5">5. 生命周期回调</h3>
+<p>Godot 在固定时机自动调用这些函数，你不需要自己调它们：</p>
+<table>
+<thead>
+<tr>
+<th>函数</th>
+<th>什么时候被调</th>
+<th>典型用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>_ready()</code></td>
+<td>节点和它所有子节点都进入场景树之后，只调一次</td>
+<td>初始化、抓取子节点引用</td>
+</tr>
+<tr>
+<td><code>_process(delta)</code></td>
+<td>每一帧调一次</td>
+<td>动画、计时、需要随帧更新的逻辑</td>
+</tr>
+</tbody>
+</table>
+<p><code>delta</code> 是上一帧到这一帧过去了多少秒（60 帧时大约 0.0167）。<strong>所有随时间变化的量都要乘 delta</strong>，否则帧率高的电脑上东西动得更快。这是游戏开发第一条铁律，后面每一课都会用到。</p>
+<h2 id="_4">动手操作：在编辑器里从零搭建</h2>
+<p>建议先自己照着做一遍，做完再打开本课工程对照。两种打开本课工程的方式：</p>
+<ul>
+<li>项目管理器里点「导入」，选 <code>lessons/01_hello_godot/project.godot</code>。</li>
+<li>或者在终端执行（用不带 <code>_console</code> 的 exe）：</li>
+</ul>
+<div class="hl"><pre><span></span><code><span class="s2">&quot;/e/Tools/Godot_v4.7.2-stable_win64/Godot_v4.7.2-stable_win64.exe&quot;</span><span class="w"> </span>--editor<span class="w"> </span>--path<span class="w"> </span>lessons/01_hello_godot
+</code></pre></div>
+
+<h3 id="1">第 1 步：新建工程</h3>
+<ol>
+<li>双击 <code>E:\Tools\Godot_v4.7.2-stable_win64\Godot_v4.7.2-stable_win64.exe</code>，进入项目管理器。</li>
+<li>点「创建」。项目名填 <code>my_hello_godot</code>，选一个空文件夹，渲染器选「兼容」，点「创建并编辑」。</li>
+</ol>
+<blockquote>
+<p>为什么选「兼容」渲染器？它对 Web 和手机导出最友好，2D 游戏功能足够。整个课程都用它。</p>
+</blockquote>
+<h3 id="2">第 2 步：新建场景和根节点</h3>
+<ol>
+<li>左侧「场景」面板里点「2D 场景」按钮，会创建一个名叫 <code>Node2D</code> 的根节点。</li>
+<li>双击它，改名为 <code>Main</code>。</li>
+<li>按 Ctrl+S 保存。在保存对话框里先新建 <code>scenes</code> 文件夹，文件名填 <code>main.tscn</code>。</li>
+</ol>
+<h3 id="3">第 3 步：添加子节点</h3>
+<ol>
+<li>选中 <code>Main</code>，按 Ctrl+A（或点「场景」面板左上角的「+」），打开「创建新 Node」对话框。</li>
+<li>搜索框输入 <code>Sprite2D</code>，双击它。把新节点改名为 <code>Icon</code>。</li>
+<li>再选中 <code>Main</code>，Ctrl+A，搜索 <code>Label</code>，双击创建，名字保持 <code>Label</code>。</li>
+</ol>
+<blockquote>
+<p>注意每次都要先选中 <code>Main</code> 再按 Ctrl+A，否则新节点会变成 <code>Icon</code> 的子节点。</p>
+</blockquote>
+<h3 id="4">第 4 步：设置属性</h3>
+<ol>
+<li>把图片放进工程：在 Windows 资源管理器里，把本课的 <code>assets/sprites/icon.svg</code> 连同文件夹复制到你的工程目录。切回 Godot，它会自动导入，「文件系统」面板里能看到。</li>
+<li>选中 <code>Icon</code>，在右侧「检查器」里找到 <code>Texture</code>，把「文件系统」里的 <code>icon.svg</code> 拖进去。</li>
+<li>选中 <code>Label</code>，「检查器」里 <code>Text</code> 填 <code>Hello Godot!</code>。往下展开「Theme Overrides → Font Sizes」，把 <code>Font Size</code> 设为 32。</li>
+<li>在中间的 2D 视口里把 Label 拖到左上角。</li>
+</ol>
+<h3 id="5_1">第 5 步：挂脚本</h3>
+<ol>
+<li>选中 <code>Main</code>，点「场景」面板上方的「附加脚本」图标（一个卷轴加绿色加号）。</li>
+<li>路径改成 <code>res://scripts/main.gd</code>，点「创建」。</li>
+<li>把下面「代码逐行讲解」里的完整代码替换进去，Ctrl+S 保存。</li>
+</ol>
+<h3 id="6">第 6 步：运行</h3>
+<ol>
+<li>按 F5。第一次运行会弹出「选择主场景」，选 <code>scenes/main.tscn</code>。</li>
+<li>看到图标在转、秒数在跳，底部「输出」面板里有一行 <code>Hello Godot! 场景已就绪</code>。</li>
+</ol>
+<blockquote>
+<p>F5 是运行整个项目（从主场景开始），F6 是运行当前正在编辑的场景。以后调试单个场景时 F6 很常用。</p>
+</blockquote>
+<h2 id="_5">代码逐行讲解</h2>
+<p>完整代码在 <a href="scripts/main.gd">scripts/main.gd</a>：</p>
+<div class="hl"><pre><span></span><code><span class="k">extends</span><span class="w"> </span><span class="n">Node2D</span>
+
+<span class="err">@</span><span class="k">export</span><span class="w"> </span><span class="k">var</span><span class="w"> </span><span class="n">rotate_speed_degrees</span><span class="p">:</span><span class="w"> </span><span class="nb nb-Type">float</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">90.0</span>
+<span class="k">var</span><span class="w"> </span><span class="n">elapsed_seconds</span><span class="p">:</span><span class="w"> </span><span class="nb nb-Type">float</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0</span>
+
+<span class="err">@</span><span class="k">onready</span><span class="w"> </span><span class="k">var</span><span class="w"> </span><span class="n">icon</span><span class="p">:</span><span class="w"> </span><span class="n">Sprite2D</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">$</span><span class="n">Icon</span>
+<span class="err">@</span><span class="k">onready</span><span class="w"> </span><span class="k">var</span><span class="w"> </span><span class="n">label</span><span class="p">:</span><span class="w"> </span><span class="n">Label</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">$</span><span class="n">Label</span>
+
+
+<span class="k">func</span><span class="w"> </span><span class="n">_ready</span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nb nb-Type">void</span><span class="p">:</span>
+<span class="w">    </span><span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Hello Godot! 场景已就绪&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="n">icon</span><span class="o">.</span><span class="n">position</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">get_viewport_rect</span><span class="p">()</span><span class="o">.</span><span class="n">size</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">2.0</span>
+
+
+<span class="k">func</span><span class="w"> </span><span class="n">_process</span><span class="p">(</span><span class="n">delta</span><span class="p">:</span><span class="w"> </span><span class="nb nb-Type">float</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nb nb-Type">void</span><span class="p">:</span>
+<span class="w">    </span><span class="n">elapsed_seconds</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">delta</span>
+<span class="w">    </span><span class="n">icon</span><span class="o">.</span><span class="n">rotation_degrees</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">rotate_speed_degrees</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">delta</span>
+<span class="w">    </span><span class="n">label</span><span class="o">.</span><span class="n">text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;Hello Godot!</span><span class="se">\n</span><span class="s2">已运行 </span><span class="si">%.1f</span><span class="s2"> 秒&quot;</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="n">elapsed_seconds</span>
+</code></pre></div>
+
+<p>逐段解释：</p>
+<p><strong><code>extends Node2D</code></strong>
+脚本挂在 <code>Main</code> 上，<code>Main</code> 是 Node2D，所以这里写 Node2D。写错类型编辑器会报错。</p>
+<p><strong><code>@export var rotate_speed_degrees: float = 90.0</code></strong>
+<code>var</code> 声明变量，<code>: float</code> 是类型标注，<code>= 90.0</code> 是初始值。前面的 <code>@export</code> 让这个变量出现在「检查器」里，不改代码就能调。整个课程都坚持写类型，编辑器能更早报错，也有更好的自动补全。</p>
+<p><strong><code>@onready var icon: Sprite2D = $Icon</code></strong>
+<code>$Icon</code> 是 <code>get_node("Icon")</code> 的简写，按名字找子节点。
+<code>@onready</code> 的意思是"等到 <code>_ready</code> 之前一刻再赋值"。脚本刚被创建时子节点还不存在，如果写成普通的 <code>var icon = $Icon</code> 会拿到 <code>null</code>。这是新手最常踩的坑之一。</p>
+<p><strong><code>func _ready() -&gt; void:</code></strong>
+<code>-&gt; void</code> 表示这个函数没有返回值。函数体必须用 <strong>Tab</strong> 缩进。</p>
+<p><strong><code>icon.position = get_viewport_rect().size / 2.0</code></strong>
+<code>get_viewport_rect().size</code> 是窗口大小（默认 1152 × 648），除以 2 就是中心点。这样不管窗口多大，图标都在正中间。</p>
+<p><strong><code>elapsed_seconds += delta</code></strong>
+每帧把这一帧的时长累加进去，就得到了总运行时间。</p>
+<p><strong><code>icon.rotation_degrees += rotate_speed_degrees * delta</code></strong>
+每秒转 90 度，这一帧过了 <code>delta</code> 秒，所以这一帧转 <code>90 * delta</code> 度。不乘 delta 的话，144 帧的电脑会比 60 帧的转快 2.4 倍。</p>
+<p><strong><code>"已运行 %.1f 秒" % elapsed_seconds</code></strong>
+<code>%</code> 是字符串格式化，<code>%.1f</code> 表示保留 1 位小数的浮点数。<code>\n</code> 是换行。</p>
+<h2 id="_6">练习题</h2>
+<p>做完每题按 F5 看效果。参考答案在最后，先自己试。</p>
+<ol>
+<li><strong>反向旋转。</strong> 不改代码，只在「检查器」里让图标反着转。</li>
+<li><strong>上下浮动。</strong> 让图标在旋转的同时上下浮动，像在呼吸。提示：<code>sin()</code> 函数的值在 -1 和 1 之间来回变化。</li>
+<li><strong>第二个图标。</strong> 再加一个 <code>Sprite2D</code>，叫 <code>Icon2</code>，放在左边四分之一处，以两倍速度旋转。</li>
+<li><strong>挑战：整秒显示。</strong> 让 Label 只显示整数秒（如「已运行 3 秒」），不要小数。</li>
+</ol>
+<details>
+<summary>参考答案</summary>
+<p><strong>1.</strong> 选中 <code>Main</code>，检查器里把 <code>Rotate Speed Degrees</code> 改成 <code>-90</code>。这就是 <code>@export</code> 的价值：调参不碰代码。</p>
+<p><strong>2.</strong> 在 <code>_ready</code> 里记住初始位置，在 <code>_process</code> 里用 sin 偏移：</p>
+<div class="hl"><pre><span></span><code><span class="k">var</span><span class="w"> </span><span class="n">base_position</span><span class="p">:</span><span class="w"> </span><span class="nb nb-Type">Vector2</span>
+
+<span class="k">func</span><span class="w"> </span><span class="n">_ready</span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nb nb-Type">void</span><span class="p">:</span>
+<span class="w">    </span><span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Hello Godot! 场景已就绪&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="n">base_position</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">get_viewport_rect</span><span class="p">()</span><span class="o">.</span><span class="n">size</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">2.0</span>
+<span class="w">    </span><span class="n">icon</span><span class="o">.</span><span class="n">position</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">base_position</span>
+
+<span class="k">func</span><span class="w"> </span><span class="n">_process</span><span class="p">(</span><span class="n">delta</span><span class="p">:</span><span class="w"> </span><span class="nb nb-Type">float</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nb nb-Type">void</span><span class="p">:</span>
+<span class="w">    </span><span class="n">elapsed_seconds</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">delta</span>
+<span class="w">    </span><span class="n">icon</span><span class="o">.</span><span class="n">rotation_degrees</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">rotate_speed_degrees</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">delta</span>
+<span class="w">    </span><span class="c1"># sin 的输入是弧度，乘 2.0 让它浮动快一点；乘 30.0 是浮动幅度（像素）</span>
+<span class="w">    </span><span class="n">icon</span><span class="o">.</span><span class="n">position</span><span class="o">.</span><span class="n">y</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">base_position</span><span class="o">.</span><span class="n">y</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nb">sin</span><span class="p">(</span><span class="n">elapsed_seconds</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">2.0</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">30.0</span>
+<span class="w">    </span><span class="n">label</span><span class="o">.</span><span class="n">text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;Hello Godot!</span><span class="se">\n</span><span class="s2">已运行 </span><span class="si">%.1f</span><span class="s2"> 秒&quot;</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="n">elapsed_seconds</span>
+</code></pre></div>
+
+<p><strong>3.</strong> 在「场景」面板里选中 <code>Icon</code>，Ctrl+D 复制一份，改名 <code>Icon2</code>。脚本里加：</p>
+<div class="hl"><pre><span></span><code><span class="err">@</span><span class="k">onready</span><span class="w"> </span><span class="k">var</span><span class="w"> </span><span class="n">icon2</span><span class="p">:</span><span class="w"> </span><span class="n">Sprite2D</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">$</span><span class="n">Icon2</span>
+
+<span class="c1"># _ready 里：</span>
+<span class="n">icon2</span><span class="o">.</span><span class="n">position</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">get_viewport_rect</span><span class="p">()</span><span class="o">.</span><span class="n">size</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="nb nb-Type">Vector2</span><span class="p">(</span><span class="mf">0.25</span><span class="p">,</span><span class="w"> </span><span class="mf">0.5</span><span class="p">)</span>
+
+<span class="c1"># _process 里：</span>
+<span class="n">icon2</span><span class="o">.</span><span class="n">rotation_degrees</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">rotate_speed_degrees</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">2.0</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">delta</span>
+</code></pre></div>
+
+<p><code>Vector2(0.25, 0.5)</code> 和窗口尺寸相乘，得到"横向四分之一、纵向一半"的位置。</p>
+<p><strong>4.</strong> 把格式串改成整数：</p>
+<div class="hl"><pre><span></span><code><span class="n">label</span><span class="o">.</span><span class="n">text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;Hello Godot!</span><span class="se">\n</span><span class="s2">已运行 </span><span class="si">%d</span><span class="s2"> 秒&quot;</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="nb nb-Type">int</span><span class="p">(</span><span class="n">elapsed_seconds</span><span class="p">)</span>
+</code></pre></div>
+
+<p><code>%d</code> 表示整数，<code>int()</code> 把浮点数截断成整数。</p>
+</details>
+<h2 id="_7">常见错误与排查</h2>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>原因</th>
+<th>解决</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>报错 <code>Used space character for indentation instead of tab</code></td>
+<td>缩进混用了空格和 Tab</td>
+<td>编辑器里「编辑 → 缩进 → 将缩进转换为制表符」，以后缩进只按 Tab</td>
+</tr>
+<tr>
+<td>报错 <code>Node not found: "Icon"</code></td>
+<td><code>$Icon</code> 找不到名字叫 Icon 的子节点</td>
+<td>检查「场景」面板里节点名的大小写，以及它是不是 <code>Main</code> 的直接子节点</td>
+</tr>
+<tr>
+<td>报错 <code>Invalid access to property or key 'position' on a base object of type 'Nil'</code></td>
+<td>变量是 <code>null</code>，通常是忘了 <code>@onready</code></td>
+<td>在 <code>var icon = $Icon</code> 前面加 <code>@onready</code></td>
+</tr>
+<tr>
+<td>按 F5 什么都没有</td>
+<td>没设主场景，或场景没保存</td>
+<td>Ctrl+S 保存场景；「项目 → 项目设置 → 应用 → 运行 → 主场景」选 <code>main.tscn</code></td>
+</tr>
+<tr>
+<td>图标不在中间</td>
+<td>窗口大小和默认值不同</td>
+<td>代码用了 <code>get_viewport_rect().size</code>，不应该出现这个问题；检查 <code>Icon</code> 的 <code>position</code> 有没有被父节点偏移</td>
+</tr>
+<tr>
+<td>「输出」面板刷屏</td>
+<td>在 <code>_process</code> 里写了 <code>print</code></td>
+<td><code>_process</code> 每秒调 60 次，调试打印放 <code>_ready</code> 里，或者用 Label 显示</td>
+</tr>
+<tr>
+<td>浮动或移动写成 <code>position.y += sin(...) * 10</code>，帧率越高动得越夸张</td>
+<td>每帧累加了一个没乘 delta 的量，位置变成了"积分"，而且碰巧有界才没飞走</td>
+<td>改成赋值：<code>position.y = base_y + sin(elapsed_seconds * 2.0) * 30.0</code>，让位置只取决于时间</td>
+</tr>
+<tr>
+<td>场景文件里出现 <code>SubResource("CompressedTexture2D_...")</code>，指向 <code>.godot/imported/</code></td>
+<td>复制粘贴了 Texture 属性，场景引用了导入缓存而不是源图片</td>
+<td>从「文件系统」把图片重新拖到 Texture 上；要复制节点请用 Ctrl+D</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_8">下一课预告</h2>
+<p>第 02 课：<strong>信号与输入</strong>。你会做一个点击计数器：用 <code>Button</code> 节点、学会 Godot 最重要的通信机制「信号」，以及如何响应键盘和鼠标。</p>
+<nav class="bottom"><span></span><a href="../02_signals_and_input/README.html">下一课：第 02 课：信号与输入，点击计数器 →</a></nav>
+</div>
+</body>
+</html>

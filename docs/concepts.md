@@ -90,3 +90,41 @@ F5 运行项目（从主场景开始），F6 运行当前编辑的场景。
 
 **`_参数名`**
 参数名前加下划线，表示有意不使用，编辑器不再警告。
+
+## 第 03 课引入
+
+**Timer 节点**
+倒数 `wait_time` 秒后发 `timeout` 信号。`one_shot` 勾上只响一次；`autostart` 勾上进树就开始。`start()` 在倒数中再调会从头数，`start(秒)` 会先把 `wait_time` 改成这个值再开始，不是临时的；`stop()` 停；`time_left` 剩余秒数；`is_stopped()`。
+
+**SceneTreeTimer**
+`await get_tree().create_timer(秒).timeout`。一次性延时，不是节点，不能取消、不能重复。只想"等一下"就用它，需要可调可取消用 Timer 节点。
+
+**`await`**
+函数在此暂停，等信号发出再往下走，游戏照常运行。调用一个内部有 `await` 的函数，外面也要 `await` 才会等它。
+
+**Tween（补间）**
+`create_tween()` 创建；`tween_property(对象, "属性", 终值, 秒)` 让属性平滑变化。默认各步顺序执行。属于创建它的节点，节点释放时自动停。
+
+**缓动 `set_trans()` / `set_ease()`**
+`TRANS_*` 选曲线形状（SINE 柔和、BACK 过冲、ELASTIC 弹簧、BOUNCE 弹跳）；`EASE_*` 选方向（OUT 结尾慢，到达用；IN 开头慢，离开用）。UI 反馈默认 EASE_OUT。
+
+**Tween 的串联与并行**
+`parallel()` 下一步与上一步同时；`set_parallel(true/false)` 之后全部并行/顺序；`tween_interval(秒)` 空等；`tween_callback(函数)` 到点调函数，传函数本身不加括号；`.from(值)` 指定起点；`"modulate:a"` 只动一个分量。
+
+**Tween 叠加**
+同一属性上多个 Tween 同时跑会抖。把 Tween 存变量，新建前 `kill()` 旧的。`is_valid()` 为 false 表示已播完或被杀。往播完的 Tween 上加步骤会报错，每次都要 `create_tween()`。
+
+**`pivot_offset`**
+Control 的缩放和旋转中心，默认左上角 (0, 0)。设为 `size / 2.0` 绕中心缩放。Node2D 不需要。
+
+**`modulate`**
+节点的整体染色，`Color.WHITE` 等于不染。`modulate.a` 是透明度，0 全透明，1 不透明。
+
+**`const`**
+常量，运行时不能改。一个数在多处用到时用常量，改一处就够。
+
+**`pass`**
+占位语句，什么都不做。函数体不能为空时先写它。
+
+**行继续符 `\`**
+行末写反斜杠，下一行接着这一行，用来拆开太长的链式调用。

@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 02 课：信号与输入，点击计数器</title>
+<style>
+
+:root {
+  --bg: #ffffff; --fg: #24292f; --muted: #57606a; --border: #d0d7de;
+  --code-bg: #f6f8fa; --link: #0969da; --accent: #478cbf; --zebra: #f6f8fa;
+  --quote-bg: #f0f6fc; --summary-bg: #eef3f8;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1e1f22; --fg: #d6d9de; --muted: #9aa0a6; --border: #3a3d42;
+    --code-bg: #27292d; --link: #6cb6ff; --accent: #6fb3e0; --zebra: #25272b;
+    --quote-bg: #26303a; --summary-bg: #2b3138;
+  }
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); }
+body {
+  margin: 0; color: var(--fg); background: var(--bg);
+  font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", "Segoe UI", system-ui, sans-serif;
+  font-size: 16px; line-height: 1.75;
+}
+.page { max-width: 920px; margin: 0 auto; padding: 24px 20px 80px; }
+nav.top { display: flex; gap: 16px; flex-wrap: wrap; font-size: 14px; color: var(--muted);
+  border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 24px; }
+nav.top a { color: var(--muted); }
+nav.top a:hover { color: var(--link); }
+nav.bottom { display: flex; justify-content: space-between; gap: 16px; margin-top: 48px;
+  padding-top: 16px; border-top: 1px solid var(--border); font-size: 15px; }
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+h1 { font-size: 2em; line-height: 1.3; border-bottom: 2px solid var(--accent); padding-bottom: 8px; margin: 0 0 16px; }
+h2 { font-size: 1.5em; margin: 2.2em 0 0.8em; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+h3 { font-size: 1.2em; margin: 1.8em 0 0.6em; }
+p { margin: 0 0 1em; }
+ul, ol { padding-left: 1.6em; }
+li { margin: 0.25em 0; }
+li > p { margin: 0.3em 0; }
+blockquote { margin: 0 0 1em; padding: 10px 16px; background: var(--quote-bg);
+  border-left: 4px solid var(--accent); color: var(--muted); border-radius: 0 6px 6px 0; }
+blockquote p { margin: 0; }
+code, pre { font-family: Consolas, "Cascadia Code", "JetBrains Mono", "Noto Sans Mono CJK SC", monospace; }
+code { background: var(--code-bg); padding: 2px 6px; border-radius: 4px; font-size: 0.9em; }
+pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px;
+  padding: 14px 16px; overflow-x: auto; line-height: 1.55; margin: 0 0 1.2em; tab-size: 4; }
+pre code { background: none; padding: 0; font-size: 0.92em; }
+.hl { margin: 0 0 1.2em; }
+.hl pre { margin: 0; }
+/* Pygments 的 GDScript 词法不认识 @export 这类注解，会把 @ 标成错误并画红框，这里取消 */
+.hl .err { border: none !important; background: none !important; color: inherit !important; }
+table { border-collapse: collapse; width: 100%; margin: 0 0 1.4em; font-size: 0.95em; display: block; overflow-x: auto; }
+th, td { border: 1px solid var(--border); padding: 8px 12px; text-align: left; vertical-align: top; }
+th { background: var(--summary-bg); }
+tbody tr:nth-child(even) { background: var(--zebra); }
+img { max-width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--border); display: block; margin: 0 0 1.4em; }
+details { border: 1px solid var(--border); border-radius: 8px; padding: 0 16px; margin: 0 0 1.4em; }
+details > summary { cursor: pointer; font-weight: 600; padding: 10px 0; }
+details[open] > summary { border-bottom: 1px solid var(--border); margin-bottom: 12px; }
+details.toc { padding: 0 16px; }
+details.toc ul { margin: 0 0 12px; }
+hr { border: 0; border-top: 1px solid var(--border); margin: 2em 0; }
+strong { font-weight: 650; }
+kbd { border: 1px solid var(--border); border-radius: 4px; padding: 1px 6px; font-size: 0.9em; background: var(--code-bg); }
+@media (max-width: 640px) { body { font-size: 15px; } .page { padding: 16px 14px 60px; } h1 { font-size: 1.6em; } }
+
+pre { line-height: 125%; }
+td.linenos .normal { color: #666666; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: #666666; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.hl .hll { background-color: #ffffcc }
+.hl { background: #f0f0f0; }
+.hl .c { color: #60A0B0; font-style: italic } /* Comment */
+.hl .err { border: 1px solid #F00 } /* Error */
+.hl .k { color: #007020; font-weight: bold } /* Keyword */
+.hl .o { color: #666 } /* Operator */
+.hl .ch { color: #60A0B0; font-style: italic } /* Comment.Hashbang */
+.hl .cm { color: #60A0B0; font-style: italic } /* Comment.Multiline */
+.hl .cp { color: #007020 } /* Comment.Preproc */
+.hl .cpf { color: #60A0B0; font-style: italic } /* Comment.PreprocFile */
+.hl .c1 { color: #60A0B0; font-style: italic } /* Comment.Single */
+.hl .cs { color: #60A0B0; background-color: #FFF0F0 } /* Comment.Special */
+.hl .gd { color: #A00000 } /* Generic.Deleted */
+.hl .ge { font-style: italic } /* Generic.Emph */
+.hl .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.hl .gr { color: #F00 } /* Generic.Error */
+.hl .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.hl .gi { color: #00A000 } /* Generic.Inserted */
+.hl .go { color: #888 } /* Generic.Output */
+.hl .gp { color: #C65D09; font-weight: bold } /* Generic.Prompt */
+.hl .gs { font-weight: bold } /* Generic.Strong */
+.hl .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.hl .gt { color: #04D } /* Generic.Traceback */
+.hl .kc { color: #007020; font-weight: bold } /* Keyword.Constant */
+.hl .kd { color: #007020; font-weight: bold } /* Keyword.Declaration */
+.hl .kn { color: #007020; font-weight: bold } /* Keyword.Namespace */
+.hl .kp { color: #007020 } /* Keyword.Pseudo */
+.hl .kr { color: #007020; font-weight: bold } /* Keyword.Reserved */
+.hl .kt { color: #902000 } /* Keyword.Type */
+.hl .m { color: #40A070 } /* Literal.Number */
+.hl .s { color: #4070A0 } /* Literal.String */
+.hl .na { color: #4070A0 } /* Name.Attribute */
+.hl .nb { color: #007020 } /* Name.Builtin */
+.hl .nc { color: #0E84B5; font-weight: bold } /* Name.Class */
+.hl .no { color: #60ADD5 } /* Name.Constant */
+.hl .nd { color: #555; font-weight: bold } /* Name.Decorator */
+.hl .ni { color: #D55537; font-weight: bold } /* Name.Entity */
+.hl .ne { color: #007020 } /* Name.Exception */
+.hl .nf { color: #06287E } /* Name.Function */
+.hl .nl { color: #002070; font-weight: bold } /* Name.Label */
+.hl .nn { color: #0E84B5; font-weight: bold } /* Name.Namespace */
+.hl .nt { color: #062873; font-weight: bold } /* Name.Tag */
+.hl .nv { color: #BB60D5 } /* Name.Variable */
+.hl .ow { color: #007020; font-weight: bold } /* Operator.Word */
+.hl .w { color: #BBB } /* Text.Whitespace */
+.hl .mb { color: #40A070 } /* Literal.Number.Bin */
+.hl .mf { color: #40A070 } /* Literal.Number.Float */
+.hl .mh { color: #40A070 } /* Literal.Number.Hex */
+.hl .mi { color: #40A070 } /* Literal.Number.Integer */
+.hl .mo { color: #40A070 } /* Literal.Number.Oct */
+.hl .sa { color: #4070A0 } /* Literal.String.Affix */
+.hl .sb { color: #4070A0 } /* Literal.String.Backtick */
+.hl .sc { color: #4070A0 } /* Literal.String.Char */
+.hl .dl { color: #4070A0 } /* Literal.String.Delimiter */
+.hl .sd { color: #4070A0; font-style: italic } /* Literal.String.Doc */
+.hl .s2 { color: #4070A0 } /* Literal.String.Double */
+.hl .se { color: #4070A0; font-weight: bold } /* Literal.String.Escape */
+.hl .sh { color: #4070A0 } /* Literal.String.Heredoc */
+.hl .si { color: #70A0D0; font-style: italic } /* Literal.String.Interpol */
+.hl .sx { color: #C65D09 } /* Literal.String.Other */
+.hl .sr { color: #235388 } /* Literal.String.Regex */
+.hl .s1 { color: #4070A0 } /* Literal.String.Single */
+.hl .ss { color: #517918 } /* Literal.String.Symbol */
+.hl .bp { color: #007020 } /* Name.Builtin.Pseudo */
+.hl .fm { color: #06287E } /* Name.Function.Magic */
+.hl .vc { color: #BB60D5 } /* Name.Variable.Class */
+.hl .vg { color: #BB60D5 } /* Name.Variable.Global */
+.hl .vi { color: #BB60D5 } /* Name.Variable.Instance */
+.hl .vm { color: #BB60D5 } /* Name.Variable.Magic */
+.hl .il { color: #40A070 } /* Literal.Number.Integer.Long */
+@media (prefers-color-scheme: dark) {
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.hl .hll { background-color: #49483e }
+.hl { background: #272822; color: #F8F8F2 }
+.hl .c { color: #959077 } /* Comment */
+.hl .err { color: #ED007E; background-color: #1E0010 } /* Error */
+.hl .esc { color: #F8F8F2 } /* Escape */
+.hl .g { color: #F8F8F2 } /* Generic */
+.hl .k { color: #66D9EF } /* Keyword */
+.hl .l { color: #AE81FF } /* Literal */
+.hl .n { color: #F8F8F2 } /* Name */
+.hl .o { color: #FF4689 } /* Operator */
+.hl .x { color: #F8F8F2 } /* Other */
+.hl .p { color: #F8F8F2 } /* Punctuation */
+.hl .ch { color: #959077 } /* Comment.Hashbang */
+.hl .cm { color: #959077 } /* Comment.Multiline */
+.hl .cp { color: #959077 } /* Comment.Preproc */
+.hl .cpf { color: #959077 } /* Comment.PreprocFile */
+.hl .c1 { color: #959077 } /* Comment.Single */
+.hl .cs { color: #959077 } /* Comment.Special */
+.hl .gd { color: #FF4689 } /* Generic.Deleted */
+.hl .ge { color: #F8F8F2; font-style: italic } /* Generic.Emph */
+.hl .ges { color: #F8F8F2; font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.hl .gr { color: #F8F8F2 } /* Generic.Error */
+.hl .gh { color: #F8F8F2 } /* Generic.Heading */
+.hl .gi { color: #A6E22E } /* Generic.Inserted */
+.hl .go { color: #66D9EF } /* Generic.Output */
+.hl .gp { color: #FF4689; font-weight: bold } /* Generic.Prompt */
+.hl .gs { color: #F8F8F2; font-weight: bold } /* Generic.Strong */
+.hl .gu { color: #959077 } /* Generic.Subheading */
+.hl .gt { color: #F8F8F2 } /* Generic.Traceback */
+.hl .kc { color: #66D9EF } /* Keyword.Constant */
+.hl .kd { color: #66D9EF } /* Keyword.Declaration */
+.hl .kn { color: #FF4689 } /* Keyword.Namespace */
+.hl .kp { color: #66D9EF } /* Keyword.Pseudo */
+.hl .kr { color: #66D9EF } /* Keyword.Reserved */
+.hl .kt { color: #66D9EF } /* Keyword.Type */
+.hl .ld { color: #E6DB74 } /* Literal.Date */
+.hl .m { color: #AE81FF } /* Literal.Number */
+.hl .s { color: #E6DB74 } /* Literal.String */
+.hl .na { color: #A6E22E } /* Name.Attribute */
+.hl .nb { color: #F8F8F2 } /* Name.Builtin */
+.hl .nc { color: #A6E22E } /* Name.Class */
+.hl .no { color: #66D9EF } /* Name.Constant */
+.hl .nd { color: #A6E22E } /* Name.Decorator */
+.hl .ni { color: #F8F8F2 } /* Name.Entity */
+.hl .ne { color: #A6E22E } /* Name.Exception */
+.hl .nf { color: #A6E22E } /* Name.Function */
+.hl .nl { color: #F8F8F2 } /* Name.Label */
+.hl .nn { color: #F8F8F2 } /* Name.Namespace */
+.hl .nx { color: #A6E22E } /* Name.Other */
+.hl .py { color: #F8F8F2 } /* Name.Property */
+.hl .nt { color: #FF4689 } /* Name.Tag */
+.hl .nv { color: #F8F8F2 } /* Name.Variable */
+.hl .ow { color: #FF4689 } /* Operator.Word */
+.hl .pm { color: #F8F8F2 } /* Punctuation.Marker */
+.hl .w { color: #F8F8F2 } /* Text.Whitespace */
+.hl .mb { color: #AE81FF } /* Literal.Number.Bin */
+.hl .mf { color: #AE81FF } /* Literal.Number.Float */
+.hl .mh { color: #AE81FF } /* Literal.Number.Hex */
+.hl .mi { color: #AE81FF } /* Literal.Number.Integer */
+.hl .mo { color: #AE81FF } /* Literal.Number.Oct */
+.hl .sa { color: #E6DB74 } /* Literal.String.Affix */
+.hl .sb { color: #E6DB74 } /* Literal.String.Backtick */
+.hl .sc { color: #E6DB74 } /* Literal.String.Char */
+.hl .dl { color: #E6DB74 } /* Literal.String.Delimiter */
+.hl .sd { color: #E6DB74 } /* Literal.String.Doc */
+.hl .s2 { color: #E6DB74 } /* Literal.String.Double */
+.hl .se { color: #AE81FF } /* Literal.String.Escape */
+.hl .sh { color: #E6DB74 } /* Literal.String.Heredoc */
+.hl .si { color: #E6DB74 } /* Literal.String.Interpol */
+.hl .sx { color: #E6DB74 } /* Literal.String.Other */
+.hl .sr { color: #E6DB74 } /* Literal.String.Regex */
+.hl .s1 { color: #E6DB74 } /* Literal.String.Single */
+.hl .ss { color: #E6DB74 } /* Literal.String.Symbol */
+.hl .bp { color: #F8F8F2 } /* Name.Builtin.Pseudo */
+.hl .fm { color: #A6E22E } /* Name.Function.Magic */
+.hl .vc { color: #F8F8F2 } /* Name.Variable.Class */
+.hl .vg { color: #F8F8F2 } /* Name.Variable.Global */
+.hl .vi { color: #F8F8F2 } /* Name.Variable.Instance */
+.hl .vm { color: #F8F8F2 } /* Name.Variable.Magic */
+.hl .il { color: #AE81FF } /* Literal.Number.Integer.Long */
+}
+</style>
+</head>
+<body>
+<div class="page">
+<nav class="top"><a href="../../README.html">课程总览</a> · <a href="../../docs/concepts.html">概念速查</a> · <span>本页由 tools/build_html.py 从同目录的 README.md 生成</span></nav>
+<h1 id="02">第 02 课：信号与输入，点击计数器</h1>
+<details class="toc"><summary>目录</summary><div class="toc">
+<ul>
+<li><a href="#_1">本课目标</a></li>
+<li><a href="#_2">最终效果</a></li>
+<li><a href="#_3">核心概念</a><ul>
+<li><a href="#1">1. 信号：节点大喊"我发生了某事"</a></li>
+<li><a href="#2">2. 连接信号的两种方式</a></li>
+<li><a href="#3-counter-main">3. 自定义信号：Counter 发，Main 听</a></li>
+<li><a href="#4">4. 输入映射：用"动作"代替"按键"</a></li>
+<li><a href="#5">5. 读输入的两种方式</a></li>
+<li><a href="#6-_input-_unhandled_input">6. _input 还是 _unhandled_input？</a></li>
+<li><a href="#7-class_name">7. class_name</a></li>
+</ul>
+</li>
+<li><a href="#_4">动手操作：在编辑器里从零搭建</a><ul>
+<li><a href="#1_1">第 1 步：新建工程</a></li>
+<li><a href="#2_1">第 2 步：搭场景</a></li>
+<li><a href="#3">第 3 步：配置输入映射</a></li>
+<li><a href="#4-countergd">第 4 步：写 counter.gd</a></li>
+<li><a href="#5-main">第 5 步：给 Main 挂脚本</a></li>
+<li><a href="#6-addbutton">第 6 步：在编辑器里连接 AddButton 的信号</a></li>
+<li><a href="#7-maingd">第 7 步：写完 main.gd</a></li>
+<li><a href="#8">第 8 步：运行测试</a></li>
+</ul>
+</li>
+<li><a href="#_5">代码逐行讲解</a><ul>
+<li><a href="#countergd">counter.gd</a></li>
+<li><a href="#maingd">main.gd</a></li>
+<li><a href="#_6">编辑器连接在场景文件里长什么样</a></li>
+</ul>
+</li>
+<li><a href="#_7">练习题</a></li>
+<li><a href="#_8">常见错误与排查</a></li>
+<li><a href="#_9">下一课预告</a></li>
+</ul>
+</div>
+</details>
+
+<blockquote>
+<p>阶段 0 · 入门 ｜ 预计用时 60 分钟 ｜ 前置条件：第 01 课</p>
+</blockquote>
+<h2 id="_1">本课目标</h2>
+<p>学完这一课，你能：</p>
+<ul>
+<li>说清楚<strong>信号</strong>是什么，为什么 Godot 用信号而不是让节点互相直接调用</li>
+<li>用两种方式连接信号：编辑器的「节点」面板，以及代码里的 <code>.connect()</code></li>
+<li>声明并发出自己的信号</li>
+<li>理解<strong>输入映射</strong>，会用两种方式读输入：轮询 <code>Input.is_action_just_pressed()</code> 和事件 <code>_unhandled_input()</code></li>
+<li>用 <code>class_name</code> 把脚本变成一个类型</li>
+</ul>
+<h2 id="_2">最终效果</h2>
+<p>两个按钮、一个分数。点「点我 +1」或按空格加分，点「重置」或按 R 清零。「输出」面板里每次分数变化都会打印一行。</p>
+<p><img alt="第 02 课运行效果" src="../../docs/images/02_preview.png" /></p>
+<h2 id="_3">核心概念</h2>
+<h3 id="1">1. 信号：节点大喊"我发生了某事"</h3>
+<p>按钮被点的时候，<code>Button</code> 不知道、也不关心谁在意这件事。它只是发出一个叫 <code>pressed</code> 的信号。想做出反应的节点自己来<strong>连接</strong>这个信号，连接时指定一个函数，以后信号一发出，这个函数就被调用。</p>
+<p><strong>为什么不直接让按钮调用 Main 的函数？</strong> 那样按钮就得知道 Main 的存在、知道函数叫什么名字。换个场景复用这个按钮，就得改按钮。用信号，按钮永远不变，变的只是"谁来听"。这个思路在设计模式里叫观察者模式，是 Godot 里节点之间沟通的主要方式。</p>
+<p>Godot 的内置节点自带大量信号：<code>Button.pressed</code>、<code>Timer.timeout</code>、<code>Area2D.body_entered</code>……后面几乎每一课都在用。</p>
+<h3 id="2">2. 连接信号的两种方式</h3>
+<table>
+<thead>
+<tr>
+<th>方式</th>
+<th>怎么做</th>
+<th>适合什么情况</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>编辑器连接</td>
+<td>选中节点，「节点」面板里双击信号，选目标节点</td>
+<td>场景里固定存在的节点：按钮、定时器</td>
+</tr>
+<tr>
+<td>代码连接</td>
+<td><code>节点.信号名.connect(函数)</code></td>
+<td>运行时动态创建的节点（敌人、子弹），或者想把所有连接集中写在代码里</td>
+</tr>
+</tbody>
+</table>
+<p>编辑器连接会在场景文件里记一行 <code>[connection ...]</code>，并在脚本里生成一个空函数，命名规则是 <code>_on_节点名_信号名</code>。本课 <code>AddButton</code> 用编辑器连，<code>ResetButton</code> 用代码连，故意各用一种，让你对比。</p>
+<h3 id="3-counter-main">3. 自定义信号：Counter 发，Main 听</h3>
+<div class="hl"><pre><span></span><code><span class="k">signal</span><span class="w"> </span><span class="n">score_changed</span><span class="p">(</span><span class="n">new_score</span><span class="p">:</span><span class="w"> </span><span class="nb nb-Type">int</span><span class="p">)</span><span class="w">   </span><span class="c1"># 声明</span>
+<span class="n">score_changed</span><span class="o">.</span><span class="n">emit</span><span class="p">(</span><span class="n">score</span><span class="p">)</span><span class="w">              </span><span class="c1"># 发出</span>
+</code></pre></div>
+
+<p>本课把分数放在一个单独的 <code>Counter</code> 节点里，它只管数据，分数一变就发 <code>score_changed</code>。<code>Main</code> 连接这个信号，收到后更新 Label。</p>
+<p><strong>为什么不直接在 Main 里存一个 <code>score</code> 变量？</strong> 这叫"数据和显示分离"。以后换一套 UI、加音效、加存档，<code>Counter</code> 一行不用改，只是多几个节点来听它的信号。现在看起来有点绕，到了阶段 2 做完整游戏时你会感谢这个习惯。</p>
+<h3 id="4">4. 输入映射：用"动作"代替"按键"</h3>
+<p>代码里写的是 <code>"add_score"</code>，不是 <code>KEY_SPACE</code>。动作和按键的对应关系在「项目设置 → 输入映射」里配置。好处：</p>
+<ul>
+<li>改键只改项目设置，代码不动。</li>
+<li>一个动作可以同时绑键盘、手柄、鼠标。</li>
+<li>以后做"自定义按键"菜单，就是在运行时改输入映射。</li>
+</ul>
+<h3 id="5">5. 读输入的两种方式</h3>
+<table>
+<thead>
+<tr>
+<th>方式</th>
+<th>写法</th>
+<th>什么时候被调</th>
+<th>适合</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>轮询</td>
+<td><code>_process</code> 里 <code>Input.is_action_just_pressed("x")</code></td>
+<td>每帧主动问一次</td>
+<td>持续性输入：移动、按住加速</td>
+</tr>
+<tr>
+<td>事件</td>
+<td><code>_unhandled_input(event)</code> 里 <code>event.is_action_pressed("x")</code></td>
+<td>有输入才被调</td>
+<td>一次性输入：跳跃、开菜单、确认</td>
+</tr>
+</tbody>
+</table>
+<p>轮询还有个兄弟 <code>Input.is_action_pressed()</code>：按住期间每帧都返回 true。<code>just_pressed</code> 只在按下的那一帧返回 true。移动用前者，跳跃用后者。</p>
+<h3 id="6-_input-_unhandled_input">6. <code>_input</code> 还是 <code>_unhandled_input</code>？</h3>
+<p>一个输入事件的旅程是：<code>_input</code> → UI 控件 → <code>_unhandled_input</code>。UI 处理过的事件（比如点在按钮上的那下鼠标）不会再往后传。</p>
+<p>游戏逻辑一律写在 <code>_unhandled_input</code>，这样点菜单按钮时不会顺便让角色开枪。<code>_input</code> 留给必须抢在 UI 前面的事，比如全局截图快捷键。</p>
+<h3 id="7-class_name">7. <code>class_name</code></h3>
+<p>脚本第一行写 <code>class_name Counter</code>，这个脚本就成了一个全局类型：别的脚本可以写 <code>var c: Counter</code>，「创建新 Node」对话框里也能直接搜到它。</p>
+<h2 id="_4">动手操作：在编辑器里从零搭建</h2>
+<p>打开本课工程对照：</p>
+<div class="hl"><pre><span></span><code><span class="s2">&quot;/e/Tools/Godot_v4.7.2-stable_win64/Godot_v4.7.2-stable_win64.exe&quot;</span><span class="w"> </span>--editor<span class="w"> </span>--path<span class="w"> </span>lessons/02_signals_and_input
+</code></pre></div>
+
+<h3 id="1_1">第 1 步：新建工程</h3>
+<p>项目管理器里「创建」，项目名 <code>my_click_counter</code>，渲染器选「兼容」。</p>
+<h3 id="2_1">第 2 步：搭场景</h3>
+<p>「场景」面板点「2D 场景」，根节点改名 <code>Main</code>。然后依次选中 <code>Main</code> 按 Ctrl+A 添加这些子节点：</p>
+<table>
+<thead>
+<tr>
+<th>节点名</th>
+<th>类型</th>
+<th>检查器里要改的属性</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Counter</code></td>
+<td><code>Node</code></td>
+<td>无。注意是最基础的 <code>Node</code>，不是 <code>Node2D</code>，它不需要位置</td>
+</tr>
+<tr>
+<td><code>ScoreLabel</code></td>
+<td><code>Label</code></td>
+<td>Text <code>分数：0</code>；Theme Overrides → Font Sizes → Font Size <code>48</code></td>
+</tr>
+<tr>
+<td><code>AddButton</code></td>
+<td><code>Button</code></td>
+<td>Text <code>点我 +1</code>；Font Size <code>28</code>；<strong>Focus → Mode 设为 <code>None</code></strong>（原因见常见错误第一条）</td>
+</tr>
+<tr>
+<td><code>ResetButton</code></td>
+<td><code>Button</code></td>
+<td>Text <code>重置</code>；Font Size <code>28</code>；Focus → Mode <code>None</code></td>
+</tr>
+<tr>
+<td><code>HintLabel</code></td>
+<td><code>Label</code></td>
+<td>Text <code>键盘：空格 +1，R 重置。也可以点按钮。</code>；Font Size <code>22</code></td>
+</tr>
+</tbody>
+</table>
+<p>位置和大小在检查器「Layout → Transform」里改，或者直接在 2D 视口里拖。参考值：ScoreLabel 在 (24, 24)，两个按钮 240 × 60，分别在 (24, 130) 和 (24, 210)，HintLabel 放底部。</p>
+<p>Ctrl+S 保存为 <code>res://scenes/main.tscn</code>。</p>
+<h3 id="3">第 3 步：配置输入映射</h3>
+<ol>
+<li>「项目 → 项目设置」，切到「输入映射」标签。</li>
+<li>顶部的「添加新动作」框输入 <code>add_score</code>，点「添加」。</li>
+<li>在新出现的 <code>add_score</code> 行右侧点「+」，弹出对话框后<strong>按一下空格键</strong>，点「确定」。</li>
+<li>同样添加 <code>reset_score</code>，绑定 R 键。</li>
+<li>关闭项目设置窗口，自动保存。</li>
+</ol>
+<h3 id="4-countergd">第 4 步：写 counter.gd</h3>
+<p>选中 <code>Counter</code>，点「附加脚本」，路径 <code>res://scripts/counter.gd</code>。把「代码逐行讲解」里的 <code>counter.gd</code> 全文粘进去，保存。</p>
+<h3 id="5-main">第 5 步：给 Main 挂脚本</h3>
+<p>选中 <code>Main</code>，「附加脚本」，路径 <code>res://scripts/main.gd</code>。先只写前面几行（<code>extends</code>、三个 <code>@onready</code>、<code>_ready</code>），保存。</p>
+<h3 id="6-addbutton">第 6 步：在编辑器里连接 AddButton 的信号</h3>
+<ol>
+<li>选中 <code>AddButton</code>。</li>
+<li>右侧面板切到「节点」标签（和「检查器」并排）。</li>
+<li>「信号」列表里找到 <code>pressed()</code>，双击。</li>
+<li>弹出「连接信号到方法」对话框。左边树里选 <code>Main</code>，下方「接收方法」默认是 <code>_on_add_button_pressed</code>，直接点「连接」。</li>
+<li>编辑器自动跳到 <code>main.gd</code>，并生成了一个空的 <code>_on_add_button_pressed</code> 函数。函数左边有个绿色的信号图标。</li>
+<li>在函数里写 <code>counter.add()</code>。</li>
+</ol>
+<h3 id="7-maingd">第 7 步：写完 main.gd</h3>
+<p>把剩下的部分补齐：<code>_on_reset_button_pressed</code>、<code>_on_counter_score_changed</code>、<code>_process</code>、<code>_unhandled_input</code>。保存。</p>
+<h3 id="8">第 8 步：运行测试</h3>
+<p>F5，第一次选主场景 <code>main.tscn</code>。依次试：</p>
+<ul>
+<li>鼠标点「点我 +1」几次，分数涨。</li>
+<li>点「重置」，归零。</li>
+<li>按空格，涨。按 R，归零。</li>
+<li>看「输出」面板，每次变化都打印了「分数变成了 N」。</li>
+</ul>
+<h2 id="_5">代码逐行讲解</h2>
+<h3 id="countergd">counter.gd</h3>
+<p>完整代码在 <a href="scripts/counter.gd">scripts/counter.gd</a>：</p>
+<div class="hl"><pre><span></span><code><span class="k">class_name</span><span class="w"> </span><span class="n">Counter</span>
+<span class="k">extends</span><span class="w"> </span><span class="n">Node</span>
+
+<span class="k">signal</span><span class="w"> </span><span class="n">score_changed</span><span class="p">(</span><span class="n">new_score</span><span class="p">:</span><span class="w"> </span><span class="nb nb-Type">int</span><span class="p">)</span>
+
+<span class="k">var</span><span class="w"> </span><span class="n">score</span><span class="p">:</span><span class="w"> </span><span class="nb nb-Type">int</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span>
+
+
+<span class="k">func</span><span class="w"> </span><span class="n">add</span><span class="p">(</span><span class="n">amount</span><span class="p">:</span><span class="w"> </span><span class="nb nb-Type">int</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nb nb-Type">void</span><span class="p">:</span>
+<span class="w">    </span><span class="n">score</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">amount</span>
+<span class="w">    </span><span class="n">score_changed</span><span class="o">.</span><span class="n">emit</span><span class="p">(</span><span class="n">score</span><span class="p">)</span>
+
+
+<span class="k">func</span><span class="w"> </span><span class="n">reset</span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nb nb-Type">void</span><span class="p">:</span>
+<span class="w">    </span><span class="n">score</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span>
+<span class="w">    </span><span class="n">score_changed</span><span class="o">.</span><span class="n">emit</span><span class="p">(</span><span class="n">score</span><span class="p">)</span>
+</code></pre></div>
+
+<p><strong><code>class_name Counter</code></strong> 放在 <code>extends</code> 前面，把脚本注册成全局类型。</p>
+<p><strong><code>signal score_changed(new_score: int)</code></strong> 声明信号。括号里是它携带的参数，连接到它的函数会收到同样的参数。信号名用过去式，表达"某事已经发生"。</p>
+<p><strong><code>func add(amount: int = 1)</code></strong> 参数带默认值，所以 <code>add()</code> 等于 <code>add(1)</code>。练习题里会用 <code>add(-1)</code> 和 <code>add(5)</code>。</p>
+<p><strong><code>score_changed.emit(score)</code></strong> 发出信号，把当前分数传出去。注意 <code>Counter</code> 里完全没有出现 Label。</p>
+<h3 id="maingd">main.gd</h3>
+<p>完整代码在 <a href="scripts/main.gd">scripts/main.gd</a>，关键段落：</p>
+<div class="hl"><pre><span></span><code><span class="err">@</span><span class="k">onready</span><span class="w"> </span><span class="k">var</span><span class="w"> </span><span class="n">counter</span><span class="p">:</span><span class="w"> </span><span class="n">Counter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">$</span><span class="n">Counter</span>
+</code></pre></div>
+
+<p>类型标注直接写 <code>Counter</code>，这是 <code>class_name</code> 带来的。编辑器据此知道 <code>counter.add()</code> 存在，能自动补全。</p>
+<div class="hl"><pre><span></span><code><span class="k">func</span><span class="w"> </span><span class="n">_ready</span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nb nb-Type">void</span><span class="p">:</span>
+<span class="w">    </span><span class="n">counter</span><span class="o">.</span><span class="n">score_changed</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">_on_counter_score_changed</span><span class="p">)</span>
+<span class="w">    </span><span class="n">reset_button</span><span class="o">.</span><span class="n">pressed</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">_on_reset_button_pressed</span><span class="p">)</span>
+<span class="w">    </span><span class="n">_on_counter_score_changed</span><span class="p">(</span><span class="n">counter</span><span class="o">.</span><span class="n">score</span><span class="p">)</span>
+</code></pre></div>
+
+<p>两行 <code>connect</code> 是代码连接信号。格式固定：<code>节点.信号.connect(函数名)</code>，函数名后面<strong>不加括号</strong>，因为传的是函数本身，不是调用它。最后一行手动刷新一次显示，否则 Label 要等第一次加分才会更新。</p>
+<div class="hl"><pre><span></span><code><span class="k">func</span><span class="w"> </span><span class="n">_on_add_button_pressed</span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nb nb-Type">void</span><span class="p">:</span>
+<span class="w">    </span><span class="n">counter</span><span class="o">.</span><span class="n">add</span><span class="p">()</span>
+</code></pre></div>
+
+<p>这个函数是第 6 步编辑器生成的。它和 <code>AddButton.pressed</code> 的连接记录在场景文件里，不在脚本里。</p>
+<div class="hl"><pre><span></span><code><span class="k">func</span><span class="w"> </span><span class="n">_process</span><span class="p">(</span><span class="n">_delta</span><span class="p">:</span><span class="w"> </span><span class="nb nb-Type">float</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nb nb-Type">void</span><span class="p">:</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">Input</span><span class="o">.</span><span class="n">is_action_just_pressed</span><span class="p">(</span><span class="s2">&quot;add_score&quot;</span><span class="p">):</span>
+<span class="w">        </span><span class="n">counter</span><span class="o">.</span><span class="n">add</span><span class="p">()</span>
+</code></pre></div>
+
+<p>轮询方式。<code>_delta</code> 前面的下划线表示"这个参数我用不到"，编辑器就不会警告"未使用的参数"。</p>
+<div class="hl"><pre><span></span><code><span class="k">func</span><span class="w"> </span><span class="n">_unhandled_input</span><span class="p">(</span><span class="n">event</span><span class="p">:</span><span class="w"> </span><span class="n">InputEvent</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nb nb-Type">void</span><span class="p">:</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">event</span><span class="o">.</span><span class="n">is_action_pressed</span><span class="p">(</span><span class="s2">&quot;reset_score&quot;</span><span class="p">):</span>
+<span class="w">        </span><span class="n">counter</span><span class="o">.</span><span class="n">reset</span><span class="p">()</span>
+</code></pre></div>
+
+<p>事件方式。注意是 <code>event.is_action_pressed</code>，不是 <code>Input.is_action_pressed</code>，前者问的是"这个事件是不是 reset_score"，后者问的是"此刻 reset_score 有没有被按住"。</p>
+<h3 id="_6">编辑器连接在场景文件里长什么样</h3>
+<p>打开 <a href="scenes/main.tscn">scenes/main.tscn</a>，最后一行：</p>
+<div class="hl"><pre><span></span><code>[connection signal=&quot;pressed&quot; from=&quot;AddButton&quot; to=&quot;.&quot; method=&quot;_on_add_button_pressed&quot;]
+</code></pre></div>
+
+<p><code>from</code> 是发信号的节点，<code>to="."</code> 表示根节点，<code>method</code> 是要调用的函数。所以"编辑器连接"本质上也是数据，只是存在场景里而不是脚本里。</p>
+<h2 id="_7">练习题</h2>
+<ol>
+<li><strong>减分按钮。</strong> 加一个 <code>SubButton</code>，文字「-1」，用<strong>代码</strong>连接，调用 <code>counter.add(-1)</code>。</li>
+<li><strong>满分变红。</strong> 分数到 10 时 Label 变红并显示「满分！」，重置后恢复。提示：<code>score_label.add_theme_color_override("font_color", Color.RED)</code> 变色，<code>remove_theme_color_override("font_color")</code> 恢复。</li>
+<li><strong>一次加五。</strong> 新建输入动作 <code>add_five</code> 绑定数字键 5，按一下加 5。这次用<strong>事件</strong>方式写在 <code>_unhandled_input</code> 里。</li>
+<li><strong>挑战：点空白处也加分。</strong> 鼠标点在按钮以外的任何地方也 +1，但点按钮时不能重复计数。提示：<code>_unhandled_input</code> 里判断 <code>event is InputEventMouseButton</code>。做完想一想，为什么点按钮不会重复？</li>
+<li><strong>挑战：属性 setter。</strong> 把 <code>Counter</code> 的 <code>score</code> 改成带 <code>set</code> 的属性，让 <code>add</code> 和 <code>reset</code> 里不再需要手动 <code>emit</code>。</li>
+</ol>
+<details>
+<summary>参考答案</summary>
+<p><strong>1.</strong> 场景里加 <code>SubButton</code>，Focus Mode 设 None。脚本：</p>
+<div class="hl"><pre><span></span><code><span class="err">@</span><span class="k">onready</span><span class="w"> </span><span class="k">var</span><span class="w"> </span><span class="n">sub_button</span><span class="p">:</span><span class="w"> </span><span class="n">Button</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">$</span><span class="n">SubButton</span>
+
+<span class="c1"># _ready 里加一行：</span>
+<span class="n">sub_button</span><span class="o">.</span><span class="n">pressed</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">_on_sub_button_pressed</span><span class="p">)</span>
+
+<span class="k">func</span><span class="w"> </span><span class="n">_on_sub_button_pressed</span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nb nb-Type">void</span><span class="p">:</span>
+<span class="w">    </span><span class="n">counter</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+</code></pre></div>
+
+<p><strong>2.</strong> 改 <code>_on_counter_score_changed</code>：</p>
+<div class="hl"><pre><span></span><code><span class="k">func</span><span class="w"> </span><span class="n">_on_counter_score_changed</span><span class="p">(</span><span class="n">new_score</span><span class="p">:</span><span class="w"> </span><span class="nb nb-Type">int</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nb nb-Type">void</span><span class="p">:</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">new_score</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">10</span><span class="p">:</span>
+<span class="w">        </span><span class="n">score_label</span><span class="o">.</span><span class="n">text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;满分！&quot;</span>
+<span class="w">        </span><span class="n">score_label</span><span class="o">.</span><span class="n">add_theme_color_override</span><span class="p">(</span><span class="s2">&quot;font_color&quot;</span><span class="p">,</span><span class="w"> </span><span class="nb nb-Type">Color</span><span class="o">.</span><span class="n">RED</span><span class="p">)</span>
+<span class="w">    </span><span class="k">else</span><span class="p">:</span>
+<span class="w">        </span><span class="n">score_label</span><span class="o">.</span><span class="n">text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;分数：</span><span class="si">%d</span><span class="s2">&quot;</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="n">new_score</span>
+<span class="w">        </span><span class="n">score_label</span><span class="o">.</span><span class="n">remove_theme_color_override</span><span class="p">(</span><span class="s2">&quot;font_color&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<p><strong>3.</strong> 项目设置里加 <code>add_five</code> 绑 5。脚本：</p>
+<div class="hl"><pre><span></span><code><span class="k">func</span><span class="w"> </span><span class="n">_unhandled_input</span><span class="p">(</span><span class="n">event</span><span class="p">:</span><span class="w"> </span><span class="n">InputEvent</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nb nb-Type">void</span><span class="p">:</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">event</span><span class="o">.</span><span class="n">is_action_pressed</span><span class="p">(</span><span class="s2">&quot;reset_score&quot;</span><span class="p">):</span>
+<span class="w">        </span><span class="n">counter</span><span class="o">.</span><span class="n">reset</span><span class="p">()</span>
+<span class="w">    </span><span class="k">elif</span><span class="w"> </span><span class="n">event</span><span class="o">.</span><span class="n">is_action_pressed</span><span class="p">(</span><span class="s2">&quot;add_five&quot;</span><span class="p">):</span>
+<span class="w">        </span><span class="n">counter</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>
+</code></pre></div>
+
+<p><strong>4.</strong> 在 <code>_unhandled_input</code> 里加：</p>
+<div class="hl"><pre><span></span><code><span class="w">    </span><span class="k">elif</span><span class="w"> </span><span class="n">event</span><span class="w"> </span><span class="k">is</span><span class="w"> </span><span class="n">InputEventMouseButton</span><span class="w"> </span><span class="ow">and</span><span class="w"> </span><span class="n">event</span><span class="o">.</span><span class="n">pressed</span><span class="w"> </span><span class="ow">and</span><span class="w"> </span><span class="n">event</span><span class="o">.</span><span class="n">button_index</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">MOUSE_BUTTON_LEFT</span><span class="p">:</span>
+<span class="w">        </span><span class="n">counter</span><span class="o">.</span><span class="n">add</span><span class="p">()</span>
+</code></pre></div>
+
+<p>点按钮不会重复，是因为按钮属于 UI，它处理过的鼠标事件不会再传到 <code>_unhandled_input</code>。如果你把这段写进 <code>_input</code>，就会重复计数，可以试试。</p>
+<p><strong>5.</strong> <code>counter.gd</code> 改成：</p>
+<div class="hl"><pre><span></span><code><span class="k">var</span><span class="w"> </span><span class="n">score</span><span class="p">:</span><span class="w"> </span><span class="nb nb-Type">int</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">:</span>
+<span class="w">    </span><span class="n">set</span><span class="p">(</span><span class="n">value</span><span class="p">):</span>
+<span class="w">        </span><span class="n">score</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">value</span>
+<span class="w">        </span><span class="n">score_changed</span><span class="o">.</span><span class="n">emit</span><span class="p">(</span><span class="n">score</span><span class="p">)</span>
+
+
+<span class="k">func</span><span class="w"> </span><span class="n">add</span><span class="p">(</span><span class="n">amount</span><span class="p">:</span><span class="w"> </span><span class="nb nb-Type">int</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nb nb-Type">void</span><span class="p">:</span>
+<span class="w">    </span><span class="n">score</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">amount</span>
+
+
+<span class="k">func</span><span class="w"> </span><span class="n">reset</span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nb nb-Type">void</span><span class="p">:</span>
+<span class="w">    </span><span class="n">score</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span>
+</code></pre></div>
+
+<p><code>set(value):</code> 块在每次给 <code>score</code> 赋值时自动执行。注意块里面要写 <code>score = value</code>，这里不会递归调用 setter。</p>
+</details>
+<h2 id="_8">常见错误与排查</h2>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>原因</th>
+<th>解决</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>鼠标点了按钮之后，按一次空格分数加 2</td>
+<td>刚点过的按钮还持有焦点。对一个有焦点的按钮来说，空格和回车是「确认」（内置动作 <code>ui_accept</code>），按钮又发了一次 <code>pressed</code></td>
+<td>按钮的「Focus → Mode」设为 None。本课工程已经这么设了，你可以改回 All 复现这个问题</td>
+</tr>
+<tr>
+<td>点按钮没反应，「输出」里有 <code>Error calling from signal 'pressed'</code> 和 <code>Method not found</code></td>
+<td>编辑器连接指向的函数名和脚本里的不一致，通常是改了函数名或拼错</td>
+<td>「节点」面板里右键那条连接 → 「断开」，重新连；或者把函数名改回去</td>
+</tr>
+<tr>
+<td>运行报 <code>The InputMap action "add_scroe" doesn't exist</code></td>
+<td>动作名拼错，或者没在项目设置里添加</td>
+<td>对照「项目设置 → 输入映射」，大小写也要一致</td>
+</tr>
+<tr>
+<td>报 <code>Signal 'pressed' is already connected</code></td>
+<td>同一个信号在编辑器里连了一次，代码里又连了一次</td>
+<td>只留一种</td>
+</tr>
+<tr>
+<td>分数变了但 Label 不更新</td>
+<td><code>Counter</code> 忘了 <code>emit</code>，或者 <code>Main</code> 忘了 <code>connect</code></td>
+<td>检查 <code>score_changed.emit(score)</code> 和 <code>_ready</code> 里的 <code>connect</code></td>
+</tr>
+<tr>
+<td>按 R 没反应</td>
+<td>函数名不是正好的 <code>_unhandled_input</code>，Godot 靠名字识别回调</td>
+<td>检查拼写，包括开头的下划线</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_9">下一课预告</h2>
+<p>第 03 课：<strong>Timer 与 Tween</strong>。给计数器加倒计时和连击判定，按钮按下时弹一下，分数变化时数字跳动。你会学到 <code>Timer</code> 节点的 <code>timeout</code> 信号，以及 Godot 的动画神器 <code>create_tween()</code>。</p>
+<nav class="bottom"><a href="../01_hello_godot/README.html">← 上一课：第 01 课：Hello Godot，节点、场景与第一个脚本</a><a href="../03_timer_and_tween/README.html">下一课：第 03 课：Timer 与 Tween，让画面活起来 →</a></nav>
+</div>
+</body>
+</html>
