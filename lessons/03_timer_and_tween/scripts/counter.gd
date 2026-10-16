@@ -13,6 +13,10 @@ signal combo_changed(new_combo: int)
 @export var combo_every: int = 5
 @export var combo_bonus: int = 5
 
+## 练习 3：连击每多 1 次，连击窗口缩短多少秒；窗口最短多少秒
+@export var combo_window_step: float = 0.05
+@export var combo_window_min: float = 0.3
+
 ## 分数。setter 的写法见第 02 课，每次赋值自动发信号
 var score: int = 0:
 	set(value):
@@ -25,6 +29,10 @@ var combo: int = 0:
 		combo = value
 		combo_changed.emit(combo)
 
+## 练习 3：ComboTimer 在检查器里设的原始等待时间，_ready 里记下来，重开时恢复。
+## 不写死 0.8，这样以后在检查器里改 Wait Time，代码不用跟着改
+var combo_window_base: float
+
 ## Timer 是普通节点，可以挂在任何节点下面，这里挂在 Counter 下
 @onready var combo_timer: Timer = $ComboTimer
 
@@ -32,6 +40,7 @@ var combo: int = 0:
 func _ready() -> void:
 	# 用代码连接 Timer 的 timeout 信号。Timer 倒数到 0 时发这个信号
 	combo_timer.timeout.connect(_on_combo_timer_timeout)
+	combo_window_base = combo_timer.wait_time
 
 
 ## 加分。先算这次一共得多少，再一次性赋值，这样 score_changed 只发一次
@@ -41,6 +50,8 @@ func add(amount: int = 1) -> void:
 	if combo % combo_every == 0:
 		gained += combo_bonus
 	score += gained
+	# 练习 3：连击越高窗口越短。start() 开始时读的是当前的 wait_time，所以必须在它之前改
+	combo_timer.wait_time = maxf(combo_window_min, combo_window_base - combo * combo_window_step)
 	# 每次加分都重新计时。Timer 正在跑的时候调 start()，会从头开始数
 	combo_timer.start()
 
@@ -48,6 +59,8 @@ func add(amount: int = 1) -> void:
 ## 清零。先停计时器，不然它可能在清零之后才超时，又把 combo 设一次 0
 func reset() -> void:
 	combo_timer.stop()
+	# 练习 3：把连击窗口恢复成原始时长
+	combo_timer.wait_time = combo_window_base
 	combo = 0
 	score = 0
 

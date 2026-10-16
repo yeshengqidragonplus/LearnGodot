@@ -616,6 +616,18 @@ one_shot = true
 </code></pre></div>
 
 <p>也可以直接写 <code>combo_timer.start(maxf(0.3, 0.8 - combo * 0.05))</code>。注意带参数的 <code>start(秒)</code> 不是"临时用一次"，它会把 <code>wait_time</code> 也改成这个值，所以 <code>reset()</code> 里恢复 0.8 那一行照样不能少。</p>
+<p>本课工程里用的是更稳一点的写法：不把 0.8 写死，<code>_ready</code> 里把检查器中的 Wait Time 记下来，重开时恢复这个值；0.05 和 0.3 也改成 <code>@export</code>，能在检查器里调。</p>
+<div class="hl"><pre><span></span><code><span class="err">@</span><span class="k">export</span><span class="w"> </span><span class="k">var</span><span class="w"> </span><span class="n">combo_window_step</span><span class="p">:</span><span class="w"> </span><span class="nb nb-Type">float</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.05</span>
+<span class="err">@</span><span class="k">export</span><span class="w"> </span><span class="k">var</span><span class="w"> </span><span class="n">combo_window_min</span><span class="p">:</span><span class="w"> </span><span class="nb nb-Type">float</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.3</span>
+<span class="k">var</span><span class="w"> </span><span class="n">combo_window_base</span><span class="p">:</span><span class="w"> </span><span class="nb nb-Type">float</span>
+
+
+<span class="k">func</span><span class="w"> </span><span class="n">_ready</span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nb nb-Type">void</span><span class="p">:</span>
+<span class="w">    </span><span class="n">combo_timer</span><span class="o">.</span><span class="n">timeout</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">_on_combo_timer_timeout</span><span class="p">)</span>
+<span class="w">    </span><span class="n">combo_window_base</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">combo_timer</span><span class="o">.</span><span class="n">wait_time</span>
+</code></pre></div>
+
+<p><code>add()</code> 里改成 <code>maxf(combo_window_min, combo_window_base - combo * combo_window_step)</code>，<code>reset()</code> 里改成 <code>combo_timer.wait_time = combo_window_base</code>。原因：练习 1 刚让你在检查器里把 ComboTimer 改成 0.4，如果代码里又写死 0.8，第一局是 0.4、重开后变成 0.8，两边打架。规则：同一个数只放在一个地方。</p>
 <p><strong>4.</strong> 取消 <code>RoundTimer</code> 的 Autostart。<code>main.gd</code> 的 <code>_ready</code> 末尾加三行，再加一个函数：</p>
 <div class="hl"><pre><span></span><code><span class="w">    </span><span class="n">add_button</span><span class="o">.</span><span class="n">disabled</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">true</span>
 <span class="w">    </span><span class="n">await</span><span class="w"> </span><span class="n">_play_countdown</span><span class="p">()</span>

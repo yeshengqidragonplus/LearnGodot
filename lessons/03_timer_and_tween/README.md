@@ -329,6 +329,21 @@ func reset() -> void:
 
 也可以直接写 `combo_timer.start(maxf(0.3, 0.8 - combo * 0.05))`。注意带参数的 `start(秒)` 不是"临时用一次"，它会把 `wait_time` 也改成这个值，所以 `reset()` 里恢复 0.8 那一行照样不能少。
 
+本课工程里用的是更稳一点的写法：不把 0.8 写死，`_ready` 里把检查器中的 Wait Time 记下来，重开时恢复这个值；0.05 和 0.3 也改成 `@export`，能在检查器里调。
+
+```gdscript
+@export var combo_window_step: float = 0.05
+@export var combo_window_min: float = 0.3
+var combo_window_base: float
+
+
+func _ready() -> void:
+	combo_timer.timeout.connect(_on_combo_timer_timeout)
+	combo_window_base = combo_timer.wait_time
+```
+
+`add()` 里改成 `maxf(combo_window_min, combo_window_base - combo * combo_window_step)`，`reset()` 里改成 `combo_timer.wait_time = combo_window_base`。原因：练习 1 刚让你在检查器里把 ComboTimer 改成 0.4，如果代码里又写死 0.8，第一局是 0.4、重开后变成 0.8，两边打架。规则：同一个数只放在一个地方。
+
 **4.** 取消 `RoundTimer` 的 Autostart。`main.gd` 的 `_ready` 末尾加三行，再加一个函数：
 
 ```gdscript
