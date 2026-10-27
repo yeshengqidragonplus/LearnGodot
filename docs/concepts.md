@@ -163,3 +163,53 @@ Button 默认松开才算点击（Button Release）。要手感快改成 Button 
 
 **`maxi` / `maxf` / `mini` / `minf` / `clampi` / `clampf`**
 整数版和浮点版的取大、取小、夹在范围内。`maxf(0.3, x)` 保证不小于 0.3。
+
+## 第 05 课引入
+
+**导入与 `.import` 文件**
+PNG 拖进「文件系统」面板后 Godot 自动导入：转成显卡格式存进 `.godot/imported/`，并在原文件旁生成同名 `.import` 记录参数。代码里引用的是原始路径 `res://assets/...png`。`.import` 要和图片一起提交；`.godot/` 不提交，删了会重建。移动文件在「文件系统」面板里拖，别在资源管理器里挪。
+
+**像素风三件套**
+视口设小（如 384×216）、窗口覆盖设大（1152×648）+ 拉伸模式 `canvas_items` / 宽高比 `keep`、默认纹理过滤 `Nearest`。Linear 放大时取相邻像素平均色，照片自然、像素画糊；Nearest 直接复制颜色，像素锐利。
+
+**`texture_filter` 继承链**
+每个 `CanvasItem` 都有「纹理 → 过滤」，默认「继承父节点」，一路继承到根节点再到项目设置。改根节点的 `texture_filter`，所有写着「继承」的子节点一起变。`texture_repeat` 同理。
+
+**`Sprite2D` 切精灵表**
+`hframes` / `vframes` 把纹理均分，`frame` 选第几格（从 0 数，先左后右、先上后下）。手写帧动画：`_process` 里攒 `delta`，够 `1 / fps` 就 `frame = (frame + 1) % (hframes * vframes)`。
+
+**Region + Repeat 平铺**
+`Sprite2D` 开「区域」并把 `region_rect` 设得比纹理大，再把「纹理 → 重复」设为启用，纹理会平铺填满区域。铺地面、背景条最省事；大地图用 `TileMapLayer`。
+
+**`AnimatedSprite2D` 与 `SpriteFrames`**
+动画数据存在 `SpriteFrames` 资源里：多个动画，各有名字、帧列表（`AtlasTexture`：大图 + 矩形）、速度 FPS、是否循环。底部「精灵帧」面板里「从精灵表添加帧」切图。`play("名")` 同名正在播时不会重头开始，可以每帧调；`stop()`、`pause()`、`animation`、`frame`、`speed_scale`、`autoplay`；`sprite_frames.get_frame_count()` / `get_animation_speed()` 查参数；某帧的 `duration` 设 2 就停留两倍时间。
+
+**`AnimatedSprite2D` 的信号**
+`animation_finished` 只有**不循环**的动画播完才发（循环动画永远不发，是最常见的坑）；`frame_changed` 每换一帧发一次；`animation_changed` 换动画时发。
+
+**帧动画 vs Tween**
+Tween 把数值从 A 平滑变到 B（位置、缩放、透明度）；帧动画按顺序换图（角色动作）。常配合用：帧动画播跳跃三帧，Tween 同时抬 `position.y`，时长 = 帧数 ÷ FPS。
+
+**`flip_h` vs `scale.x = -1`**
+`flip_h` 只镜像这张图；`scale.x = -1` 镜像整个节点连同子节点（碰撞形状、发射点）。只想翻图用 `flip_h`。
+
+**绘制顺序**
+后画的盖住先画的。规则：树序（越靠下越后画）→ `z_index`（大的后画，树序只在同 Z 之间比）→ `y_sort_enabled`（父节点打开，子节点按 `position.y` 排，越靠下越前）。Y 排序要配合 `offset` 把原点挪到脚底，跳跃动 `offset.y` 不动 `position.y`。
+
+**`centered` / `offset`**
+精灵默认以图中心为原点；`offset` 把图相对原点挪开，原点不动。
+
+**`Input.get_axis(负, 正)` / `Input.get_vector(左, 右, 上, 下)`**
+把两个（四个）动作合成一个数（向量）：-1 / 0 / +1。`get_vector` 斜向会归一化，长度不超过 1。
+
+**`clampf` + `get_viewport_rect().size`**
+`clampf(position.x, 16.0, get_viewport_rect().size.x - 16.0)` 把位置夹在视口内，不写死视口尺寸。
+
+**`StringName` 与 `&"name"`**
+动画名、信号名、动作名这类内部名字 Godot 用 `StringName`，比较快。写 `&"jump"` 是字面量；普通 `"jump"` 也能用，会自动转换。
+
+**Tween 子属性路径**
+`tween_property(self, "position:y", ...)` 用冒号只动一个分量。
+
+**`x in [0, 3]`**
+`in` 判断值是否在数组里，等价于 `x == 0 or x == 3`。

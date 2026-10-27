@@ -24,7 +24,7 @@
 | 阶段 | 主题 | 课号 | 阶段小项目 | 进度 |
 |---|---|---|---|---|
 | [0 入门](#stage-0) | 引擎基础 | 01～04 | 打地鼠 | 4 / 4 ✅ |
-| [1 2D 核心](#stage-1) | 让东西动起来 | 05～10 | 躲避球（Dodge the Creeps） | 0 / 6 |
+| [1 2D 核心](#stage-1) | 让东西动起来 | 05～10 | 躲避球（Dodge the Creeps） | 1 / 6 |
 | [2 游戏系统](#stage-2) | 把 demo 变成游戏 | 11～18 | 平台跳跃小游戏 | 0 / 8 |
 | [3 进阶](#stage-3) | 表现力与数据驱动 | 19～28 | 俯视射击 Roguelite | 0 / 10 |
 | [4 工程化](#stage-4) | 像团队一样开发 | 29～36 | 重构阶段 3 的 Roguelite | 0 / 8 |
@@ -47,8 +47,8 @@
 
 | 课 | 标题 | 内容 | 状态 |
 |---|---|---|---|
-| 05 | Sprite2D 与 AnimatedSprite2D：精灵与帧动画 | 导入图片与纹理过滤（像素风）、精灵表切分、`SpriteFrames`、播放与切换动画、`flip_h` 翻转、`z_index` 层级 | 👉 下一课 |
-| 06 | CharacterBody2D：键盘控制角色 | `velocity`、`move_and_slide()`、`Input.get_vector()`、归一化与速度、`clamp` 限制在屏幕内、按移动方向切换动画 | ⬜ 未开始 |
+| 05 | [Sprite2D 与 AnimatedSprite2D：精灵与帧动画](lessons/05_sprites_and_animation/README.md) | 导入图片与纹理过滤（像素风）、精灵表切分、`SpriteFrames`、播放与切换动画、`flip_h` 翻转、`z_index` 层级 | ✅ 已发布 |
+| 06 | CharacterBody2D：键盘控制角色 | `velocity`、`move_and_slide()`、`Input.get_vector()`、归一化与速度、`clamp` 限制在屏幕内、按移动方向切换动画 | 👉 下一课 |
 | 07 | Area2D 与碰撞检测 | `CollisionShape2D`、`body_entered` / `area_entered`、碰撞层与遮罩入门、分组（group）、`queue_free()` | ⬜ 未开始 |
 | 08 | 场景实例化与生成器 | `PackedScene` 与 `preload`、Timer 驱动生成敌人、`Path2D` / `PathFollow2D` 随机出生点、`VisibleOnScreenNotifier2D` 出屏回收、向上发信号 | ⬜ 未开始 |
 | 09 | TileMapLayer 与 Camera2D | `TileSet` 导入与碰撞、`TileMapLayer` 画关卡、地形自动拼接、`Camera2D` 跟随、`limit` 边界、平滑与缩放 | ⬜ 未开始 |

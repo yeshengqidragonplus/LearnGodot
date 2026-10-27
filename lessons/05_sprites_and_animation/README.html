@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 05 课：Sprite2D 与 AnimatedSprite2D：精灵与帧动画</title>
+<style>
+
+:root {
+  --bg: #ffffff; --fg: #24292f; --muted: #57606a; --border: #d0d7de;
+  --code-bg: #f6f8fa; --link: #0969da; --accent: #478cbf; --zebra: #f6f8fa;
+  --quote-bg: #f0f6fc; --summary-bg: #eef3f8;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1e1f22; --fg: #d6d9de; --muted: #9aa0a6; --border: #3a3d42;
+    --code-bg: #27292d; --link: #6cb6ff; --accent: #6fb3e0; --zebra: #25272b;
+    --quote-bg: #26303a; --summary-bg: #2b3138;
+  }
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); }
+body {
+  margin: 0; color: var(--fg); background: var(--bg);
+  font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", "Segoe UI", system-ui, sans-serif;
+  font-size: 16px; line-height: 1.75;
+}
+.page { max-width: 920px; margin: 0 auto; padding: 24px 20px 80px; }
+nav.top { display: flex; gap: 16px; flex-wrap: wrap; font-size: 14px; color: var(--muted);
+  border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 24px; }
+nav.top a { color: var(--muted); }
+nav.top a:hover { color: var(--link); }
+nav.bottom { display: flex; justify-content: space-between; gap: 16px; margin-top: 48px;
+  padding-top: 16px; border-top: 1px solid var(--border); font-size: 15px; }
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+h1 { font-size: 2em; line-height: 1.3; border-bottom: 2px solid var(--accent); padding-bottom: 8px; margin: 0 0 16px; }
+h2 { font-size: 1.5em; margin: 2.2em 0 0.8em; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+h3 { font-size: 1.2em; margin: 1.8em 0 0.6em; }
+p { margin: 0 0 1em; }
+ul, ol { padding-left: 1.6em; }
+li { margin: 0.25em 0; }
+li > p { margin: 0.3em 0; }
+blockquote { margin: 0 0 1em; padding: 10px 16px; background: var(--quote-bg);
+  border-left: 4px solid var(--accent); color: var(--muted); border-radius: 0 6px 6px 0; }
+blockquote p { margin: 0; }
+code, pre { font-family: Consolas, "Cascadia Code", "JetBrains Mono", "Noto Sans Mono CJK SC", monospace; }
+code { background: var(--code-bg); padding: 2px 6px; border-radius: 4px; font-size: 0.9em; }
+pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px;
+  padding: 14px 16px; overflow-x: auto; line-height: 1.55; margin: 0 0 1.2em; tab-size: 4; }
+pre code { background: none; padding: 0; font-size: 0.92em; }
+.hl { margin: 0 0 1.2em; }
+.hl pre { margin: 0; }
+/* Pygments 的 GDScript 词法不认识 @export 这类注解，会把 @ 标成错误并画红框，这里取消 */
+.hl .err { border: none !important; background: none !important; color: inherit !important; }
+table { border-collapse: collapse; width: 100%; margin: 0 0 1.4em; font-size: 0.95em; display: block; overflow-x: auto; }
+th, td { border: 1px solid var(--border); padding: 8px 12px; text-align: left; vertical-align: top; }
+th { background: var(--summary-bg); }
+tbody tr:nth-child(even) { background: var(--zebra); }
+img { max-width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--border); display: block; margin: 0 0 1.4em; }
+details { border: 1px solid var(--border); border-radius: 8px; padding: 0 16px; margin: 0 0 1.4em; }
+details > summary { cursor: pointer; font-weight: 600; padding: 10px 0; }
+details[open] > summary { border-bottom: 1px solid var(--border); margin-bottom: 12px; }
+details.toc { padding: 0 16px; }
+details.toc ul { margin: 0 0 12px; }
+hr { border: 0; border-top: 1px solid var(--border); margin: 2em 0; }
+strong { font-weight: 650; }
+kbd { border: 1px solid var(--border); border-radius: 4px; padding: 1px 6px; font-size: 0.9em; background: var(--code-bg); }
+@media (max-width: 640px) { body { font-size: 15px; } .page { padding: 16px 14px 60px; } h1 { font-size: 1.6em; } }
+
+pre { line-height: 125%; }
+td.linenos .normal { color: #666666; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: #666666; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.hl .hll { background-color: #ffffcc }
+.hl { background: #f0f0f0; }
+.hl .c { color: #60A0B0; font-style: italic } /* Comment */
+.hl .err { border: 1px solid #F00 } /* Error */
+.hl .k { color: #007020; font-weight: bold } /* Keyword */
+.hl .o { color: #666 } /* Operator */
+.hl .ch { color: #60A0B0; font-style: italic } /* Comment.Hashbang */
+.hl .cm { color: #60A0B0; font-style: italic } /* Comment.Multiline */
+.hl .cp { color: #007020 } /* Comment.Preproc */
+.hl .cpf { color: #60A0B0; font-style: italic } /* Comment.PreprocFile */
+.hl .c1 { color: #60A0B0; font-style: italic } /* Comment.Single */
+.hl .cs { color: #60A0B0; background-color: #FFF0F0 } /* Comment.Special */
+.hl .gd { color: #A00000 } /* Generic.Deleted */
+.hl .ge { font-style: italic } /* Generic.Emph */
+.hl .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.hl .gr { color: #F00 } /* Generic.Error */
+.hl .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.hl .gi { color: #00A000 } /* Generic.Inserted */
+.hl .go { color: #888 } /* Generic.Output */
+.hl .gp { color: #C65D09; font-weight: bold } /* Generic.Prompt */
+.hl .gs { font-weight: bold } /* Generic.Strong */
+.hl .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.hl .gt { color: #04D } /* Generic.Traceback */
+.hl .kc { color: #007020; font-weight: bold } /* Keyword.Constant */
+.hl .kd { color: #007020; font-weight: bold } /* Keyword.Declaration */
+.hl .kn { color: #007020; font-weight: bold } /* Keyword.Namespace */
+.hl .kp { color: #007020 } /* Keyword.Pseudo */
+.hl .kr { color: #007020; font-weight: bold } /* Keyword.Reserved */
+.hl .kt { color: #902000 } /* Keyword.Type */
+.hl .m { color: #40A070 } /* Literal.Number */
+.hl .s { color: #4070A0 } /* Literal.String */
+.hl .na { color: #4070A0 } /* Name.Attribute */
+.hl .nb { color: #007020 } /* Name.Builtin */
+.hl .nc { color: #0E84B5; font-weight: bold } /* Name.Class */
+.hl .no { color: #60ADD5 } /* Name.Constant */
+.hl .nd { color: #555; font-weight: bold } /* Name.Decorator */
+.hl .ni { color: #D55537; font-weight: bold } /* Name.Entity */
+.hl .ne { color: #007020 } /* Name.Exception */
+.hl .nf { color: #06287E } /* Name.Function */
+.hl .nl { color: #002070; font-weight: bold } /* Name.Label */
+.hl .nn { color: #0E84B5; font-weight: bold } /* Name.Namespace */
+.hl .nt { color: #062873; font-weight: bold } /* Name.Tag */
+.hl .nv { color: #BB60D5 } /* Name.Variable */
+.hl .ow { color: #007020; font-weight: bold } /* Operator.Word */
+.hl .w { color: #BBB } /* Text.Whitespace */
+.hl .mb { color: #40A070 } /* Literal.Number.Bin */
+.hl .mf { color: #40A070 } /* Literal.Number.Float */
+.hl .mh { color: #40A070 } /* Literal.Number.Hex */
+.hl .mi { color: #40A070 } /* Literal.Number.Integer */
+.hl .mo { color: #40A070 } /* Literal.Number.Oct */
+.hl .sa { color: #4070A0 } /* Literal.String.Affix */
+.hl .sb { color: #4070A0 } /* Literal.String.Backtick */
+.hl .sc { color: #4070A0 } /* Literal.String.Char */
+.hl .dl { color: #4070A0 } /* Literal.String.Delimiter */
+.hl .sd { color: #4070A0; font-style: italic } /* Literal.String.Doc */
+.hl .s2 { color: #4070A0 } /* Literal.String.Double */
+.hl .se { color: #4070A0; font-weight: bold } /* Literal.String.Escape */
+.hl .sh { color: #4070A0 } /* Literal.String.Heredoc */
+.hl .si { color: #70A0D0; font-style: italic } /* Literal.String.Interpol */
+.hl .sx { color: #C65D09 } /* Literal.String.Other */
+.hl .sr { color: #235388 } /* Literal.String.Regex */
+.hl .s1 { color: #4070A0 } /* Literal.String.Single */
+.hl .ss { color: #517918 } /* Literal.String.Symbol */
+.hl .bp { color: #007020 } /* Name.Builtin.Pseudo */
+.hl .fm { color: #06287E } /* Name.Function.Magic */
+.hl .vc { color: #BB60D5 } /* Name.Variable.Class */
+.hl .vg { color: #BB60D5 } /* Name.Variable.Global */
+.hl .vi { color: #BB60D5 } /* Name.Variable.Instance */
+.hl .vm { color: #BB60D5 } /* Name.Variable.Magic */
+.hl .il { color: #40A070 } /* Literal.Number.Integer.Long */
+@media (prefers-color-scheme: dark) {
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.hl .hll { background-color: #49483e }
+.hl { background: #272822; color: #F8F8F2 }
+.hl .c { color: #959077 } /* Comment */
+.hl .err { color: #ED007E; background-color: #1E0010 } /* Error */
+.hl .esc { color: #F8F8F2 } /* Escape */
+.hl .g { color: #F8F8F2 } /* Generic */
+.hl .k { color: #66D9EF } /* Keyword */
+.hl .l { color: #AE81FF } /* Literal */
+.hl .n { color: #F8F8F2 } /* Name */
+.hl .o { color: #FF4689 } /* Operator */
+.hl .x { color: #F8F8F2 } /* Other */
+.hl .p { color: #F8F8F2 } /* Punctuation */
+.hl .ch { color: #959077 } /* Comment.Hashbang */
+.hl .cm { color: #959077 } /* Comment.Multiline */
+.hl .cp { color: #959077 } /* Comment.Preproc */
+.hl .cpf { color: #959077 } /* Comment.PreprocFile */
+.hl .c1 { color: #959077 } /* Comment.Single */
+.hl .cs { color: #959077 } /* Comment.Special */
+.hl .gd { color: #FF4689 } /* Generic.Deleted */
+.hl .ge { color: #F8F8F2; font-style: italic } /* Generic.Emph */
+.hl .ges { color: #F8F8F2; font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.hl .gr { color: #F8F8F2 } /* Generic.Error */
+.hl .gh { color: #F8F8F2 } /* Generic.Heading */
+.hl .gi { color: #A6E22E } /* Generic.Inserted */
+.hl .go { color: #66D9EF } /* Generic.Output */
+.hl .gp { color: #FF4689; font-weight: bold } /* Generic.Prompt */
+.hl .gs { color: #F8F8F2; font-weight: bold } /* Generic.Strong */
+.hl .gu { color: #959077 } /* Generic.Subheading */
+.hl .gt { color: #F8F8F2 } /* Generic.Traceback */
+.hl .kc { color: #66D9EF } /* Keyword.Constant */
+.hl .kd { color: #66D9EF } /* Keyword.Declaration */
+.hl .kn { color: #FF4689 } /* Keyword.Namespace */
+.hl .kp { color: #66D9EF } /* Keyword.Pseudo */
+.hl .kr { color: #66D9EF } /* Keyword.Reserved */
+.hl .kt { color: #66D9EF } /* Keyword.Type */
+.hl .ld { color: #E6DB74 } /* Literal.Date */
+.hl .m { color: #AE81FF } /* Literal.Number */
+.hl .s { color: #E6DB74 } /* Literal.String */
+.hl .na { color: #A6E22E } /* Name.Attribute */
+.hl .nb { color: #F8F8F2 } /* Name.Builtin */
+.hl .nc { color: #A6E22E } /* Name.Class */
+.hl .no { color: #66D9EF } /* Name.Constant */
+.hl .nd { color: #A6E22E } /* Name.Decorator */
+.hl .ni { color: #F8F8F2 } /* Name.Entity */
+.hl .ne { color: #A6E22E } /* Name.Exception */
+.hl .nf { color: #A6E22E } /* Name.Function */
+.hl .nl { color: #F8F8F2 } /* Name.Label */
+.hl .nn { color: #F8F8F2 } /* Name.Namespace */
+.hl .nx { color: #A6E22E } /* Name.Other */
+.hl .py { color: #F8F8F2 } /* Name.Property */
+.hl .nt { color: #FF4689 } /* Name.Tag */
+.hl .nv { color: #F8F8F2 } /* Name.Variable */
+.hl .ow { color: #FF4689 } /* Operator.Word */
+.hl .pm { color: #F8F8F2 } /* Punctuation.Marker */
+.hl .w { color: #F8F8F2 } /* Text.Whitespace */
+.hl .mb { color: #AE81FF } /* Literal.Number.Bin */
+.hl .mf { color: #AE81FF } /* Literal.Number.Float */
+.hl .mh { color: #AE81FF } /* Literal.Number.Hex */
+.hl .mi { color: #AE81FF } /* Literal.Number.Integer */
+.hl .mo { color: #AE81FF } /* Literal.Number.Oct */
+.hl .sa { color: #E6DB74 } /* Literal.String.Affix */
+.hl .sb { color: #E6DB74 } /* Literal.String.Backtick */
+.hl .sc { color: #E6DB74 } /* Literal.String.Char */
+.hl .dl { color: #E6DB74 } /* Literal.String.Delimiter */
+.hl .sd { color: #E6DB74 } /* Literal.String.Doc */
+.hl .s2 { color: #E6DB74 } /* Literal.String.Double */
+.hl .se { color: #AE81FF } /* Literal.String.Escape */
+.hl .sh { color: #E6DB74 } /* Literal.String.Heredoc */
+.hl .si { color: #E6DB74 } /* Literal.String.Interpol */
+.hl .sx { color: #E6DB74 } /* Literal.String.Other */
+.hl .sr { color: #E6DB74 } /* Literal.String.Regex */
+.hl .s1 { color: #E6DB74 } /* Literal.String.Single */
+.hl .ss { color: #E6DB74 } /* Literal.String.Symbol */
+.hl .bp { color: #F8F8F2 } /* Name.Builtin.Pseudo */
+.hl .fm { color: #A6E22E } /* Name.Function.Magic */
+.hl .vc { color: #F8F8F2 } /* Name.Variable.Class */
+.hl .vg { color: #F8F8F2 } /* Name.Variable.Global */
+.hl .vi { color: #F8F8F2 } /* Name.Variable.Instance */
+.hl .vm { color: #F8F8F2 } /* Name.Variable.Magic */
+.hl .il { color: #AE81FF } /* Literal.Number.Integer.Long */
+}
+</style>
+</head>
+<body>
+<div class="page">
+<nav class="top"><a href="../../README.html">课程总览</a> · <a href="../../docs/concepts.html">概念速查</a> · <span>本页由 tools/build_html.py 从同目录的 README.md 生成</span></nav>
+<h1 id="05-sprite2d-animatedsprite2d">第 05 课：Sprite2D 与 AnimatedSprite2D：精灵与帧动画</h1>
+<details class="toc"><summary>目录</summary><div class="toc">
+<ul>
+<li><a href="#_1">本课目标</a></li>
+<li><a href="#_2">最终效果</a></li>
+<li><a href="#_3">核心概念</a><ul>
+<li><a href="#1-godot">1. 图片怎么进 Godot</a></li>
+<li><a href="#2">2. 像素风三件套：为什么默认设置会糊</a></li>
+<li><a href="#3">3. 精灵表：一张图装多帧</a></li>
+<li><a href="#4-animatedsprite2d">4. AnimatedSprite2D：把"定时换图"封装好</a></li>
+<li><a href="#5-flip_h-scalex-1">5. 翻转：flip_h 还是 scale.x = -1</a></li>
+<li><a href="#6">6. 谁在前、谁在后</a></li>
+<li><a href="#7">7. 几个小知识点</a></li>
+</ul>
+</li>
+<li><a href="#_4">动手操作：在编辑器里从零搭建</a><ul>
+<li><a href="#1">第 1 步：新建工程并做像素风设置</a></li>
+<li><a href="#2_1">第 2 步：导入素材</a></li>
+<li><a href="#3_1">第 3 步：地面</a></li>
+<li><a href="#4">第 4 步：树和灌木</a></li>
+<li><a href="#5-sprite2d">第 5 步：金币场景（Sprite2D 切精灵表）</a></li>
+<li><a href="#6-animatedsprite2d">第 6 步：玩家场景（AnimatedSprite2D）</a></li>
+<li><a href="#7_1">第 7 步：输入映射</a></li>
+<li><a href="#8">第 8 步：组装主场景</a></li>
+<li><a href="#9">第 9 步：试一试</a></li>
+</ul>
+</li>
+<li><a href="#_5">代码逐行讲解</a><ul>
+<li><a href="#coingd">coin.gd</a></li>
+<li><a href="#playergd">player.gd</a></li>
+<li><a href="#maingd">main.gd</a></li>
+<li><a href="#spriteframes">场景文件里的 SpriteFrames</a></li>
+</ul>
+</li>
+<li><a href="#_6">练习题</a></li>
+<li><a href="#_7">常见错误与排查</a></li>
+<li><a href="#_8">下一课预告</a></li>
+</ul>
+</div>
+</details>
+
+<blockquote>
+<p>阶段 1 · 2D 核心 ｜ 预计用时 75 分钟 ｜ 前置条件：第 01 到 04 课</p>
+</blockquote>
+<h2 id="_1">本课目标</h2>
+<p>学完这一课，你能：</p>
+<ul>
+<li>把图片导入 Godot，知道 <code>.import</code> 文件是什么、为什么不能删</li>
+<li>给工程做<strong>像素风三件套</strong>设置：小视口、整体放大、Nearest 过滤，并解释默认设置为什么会糊</li>
+<li>用 <code>Sprite2D</code> 显示一张图、切一张<strong>精灵表</strong>、用 Region + Repeat 平铺地面</li>
+<li>用 <code>AnimatedSprite2D</code> + <code>SpriteFrames</code> 做出 idle / run / jump 三套帧动画，在代码里切换它们</li>
+<li>用 <code>flip_h</code> 翻转朝向，用树序和 <code>z_index</code> 决定谁挡住谁</li>
+<li>让帧动画和第 03 课的 Tween 配合：一个换图，一个挪位置</li>
+</ul>
+<h2 id="_2">最终效果</h2>
+<p>一块 384×216 的像素世界被放大 3 倍显示。小人默认待机（呼吸、眨眼），按方向键或 A / D 奔跑并自动转身，按空格跳一下。两枚金币在转，地面是一张 16×16 的小图平铺出来的。走到灌木后面会被挡住，走到树前面会挡住树。按 F 在 Nearest 和 Linear 两种过滤之间切换，立刻看到"清晰"和"糊"的区别。</p>
+<p><img alt="第 05 课运行效果" src="../../docs/images/05_preview.png" /></p>
+<h2 id="_3">核心概念</h2>
+<h3 id="1-godot">1. 图片怎么进 Godot</h3>
+<p>把 PNG 拖进「文件系统」面板（或者直接复制进工程文件夹），Godot 就会<strong>导入</strong>它：把图片转成显卡喜欢的内部格式，存进 <code>.godot/imported/</code>，并在 PNG 旁边生成一个同名的 <code>.import</code> 文件记录导入参数。</p>
+<ul>
+<li>你在代码和场景里引用的永远是 <code>res://assets/sprites/hero_sheet.png</code> 这个原始路径，Godot 自己去找导入后的版本。</li>
+<li><code>.import</code> 文件要和 PNG 一起保留、一起提交；<code>.godot/</code> 文件夹不用提交，删了会自动重建（这就是第 01 课 <code>.gitignore</code> 里那一行的原因）。</li>
+<li>导入后的图片类型是 <code>Texture2D</code>（纹理）。<code>Sprite2D</code> 的 <code>texture</code> 属性、<code>AnimatedSprite2D</code> 里的每一帧，装的都是它。</li>
+</ul>
+<h3 id="2">2. 像素风三件套：为什么默认设置会糊</h3>
+<p>一张 32×32 的像素画直接放到 1152×648 的窗口里，只有指甲盖大。要放大，而且要放得<strong>清晰</strong>，需要三个设置配合：</p>
+<table>
+<thead>
+<tr>
+<th>设置</th>
+<th>位置</th>
+<th>本课的值</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>视口大小</td>
+<td>显示 → 窗口 → 视口宽度 / 高度</td>
+<td>384 × 216</td>
+<td>游戏世界的"画布"只有这么大，所有坐标都按它算</td>
+</tr>
+<tr>
+<td>窗口覆盖 + 拉伸模式</td>
+<td>显示 → 窗口 → 窗口宽度 / 高度覆盖、拉伸 → 模式 <code>canvas_items</code>、宽高比 <code>keep</code></td>
+<td>1152 × 648</td>
+<td>窗口实际开 3 倍大，画布整体放大填满；窗口比例不对时留黑边而不是拉变形</td>
+</tr>
+<tr>
+<td>默认纹理过滤</td>
+<td>渲染 → 纹理 → 画布纹理 → 默认纹理过滤</td>
+<td>Nearest</td>
+<td>放大时<strong>不插值</strong>，一个像素放大成一个 3×3 的色块</td>
+</tr>
+</tbody>
+</table>
+<p>第三项最关键。Godot 默认是 <strong>Linear（线性）过滤</strong>：放大时在相邻像素之间取平均色过渡，照片这样处理很自然，像素画这样处理就糊成一团。**Nearest（最近邻）**不做平均，直接复制颜色，所以像素边缘锐利。本课按 F 可以来回切，自己看区别。</p>
+<p>过滤设置是一条<strong>继承链</strong>：每个 2D 节点（<code>CanvasItem</code>）都有一个「纹理 → 过滤」属性，默认值是「继承父节点」；一路往上继承到场景根节点，根节点再往上就是项目设置里的默认值。所以：</p>
+<ul>
+<li>整个工程都是像素风：改项目设置，一处搞定。</li>
+<li>只有某张图要清晰：只改那个节点。</li>
+<li>本课 <code>main.gd</code> 改的是根节点 <code>Main</code> 的过滤，所有写着「继承」的子节点跟着一起变。</li>
+</ul>
+<p>视口大小、拉伸模式背后还有"适配不同屏幕比例"的学问，那是第 37 课的内容，现在只要照着设就行。</p>
+<h3 id="3">3. 精灵表：一张图装多帧</h3>
+<p>把一个角色的所有动作帧排在一张图里，叫<strong>精灵表</strong>（sprite sheet）。本课的 <code>hero_sheet.png</code> 是 192×96，6 列 × 3 行，每格 32×32：第一行待机 4 帧，第二行奔跑 6 帧，第三行跳跃 3 帧。</p>
+<p>为什么不每帧一个文件？显卡切换纹理有开销，一张大图比几十张小图快；美术改一个角色也只用管一个文件。</p>
+<p><code>Sprite2D</code> 自己就能切精灵表：「动画 → 水平帧数（Hframes）」填 6，「垂直帧数（Vframes）」填 1，它就把图均分成 6 格，<code>frame</code> 属性决定显示第几格（从 0 数，从左到右、从上到下）。本课的金币就是这样做的：每隔 0.1 秒把 <code>frame</code> 加 1，到头回 0，它就转起来了。这就是帧动画的全部原理：<strong>定时换图</strong>。</p>
+<p><code>Sprite2D</code> 还有个「区域（Region）」功能：只显示纹理的一个矩形。它有个妙用：把「纹理 → 重复（Repeat）」打开，再把区域设得比纹理大，纹理就会<strong>平铺</strong>填满这个区域。本课的地面是一张 16×16 的瓦片，区域设成 384×16，就铺满了整行。以后画大地图用 <code>TileMapLayer</code>（第 09 课），铺一条地面或一片背景，这招最省事。</p>
+<h3 id="4-animatedsprite2d">4. AnimatedSprite2D：把"定时换图"封装好</h3>
+<p>金币那种手写 <code>_process</code> 换帧的方式，动作一多就乱了：待机、奔跑、跳跃各自几帧、各自多快、哪个循环哪个不循环。<code>AnimatedSprite2D</code> 就是专门管这些的节点，它的数据存在一个叫 <code>SpriteFrames</code> 的<strong>资源</strong>里。</p>
+<p>一个 <code>SpriteFrames</code> 里有多个<strong>动画</strong>，每个动画有：名字、一串帧（每帧一张 <code>Texture2D</code>）、速度（FPS，每秒几帧）、是否循环。从精灵表里切出来的帧是 <code>AtlasTexture</code>：记着"用哪张大图的哪个矩形"，不复制像素。</p>
+<p>代码里常用的：</p>
+<table>
+<thead>
+<tr>
+<th>成员</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>play("run")</code></td>
+<td>播放某个动画。<strong>正在播同一个动画时再调用不会重头开始</strong>，所以可以每帧都调</td>
+</tr>
+<tr>
+<td><code>stop()</code> / <code>pause()</code></td>
+<td>停下（回到第 0 帧）/ 暂停在当前帧</td>
+</tr>
+<tr>
+<td><code>animation</code></td>
+<td>当前动画名（<code>StringName</code> 类型，比较时写 <code>&amp;"jump"</code>）</td>
+</tr>
+<tr>
+<td><code>frame</code></td>
+<td>当前第几帧，可读可写</td>
+</tr>
+<tr>
+<td><code>speed_scale</code></td>
+<td>速度倍率，2.0 就是所有动画快一倍（练习 4）</td>
+</tr>
+<tr>
+<td><code>autoplay</code></td>
+<td>场景一加载就播哪个，在「精灵帧」面板里勾</td>
+</tr>
+<tr>
+<td><code>sprite_frames.get_frame_count("jump")</code> / <code>get_animation_speed("jump")</code></td>
+<td>问资源"这个动画几帧、几 FPS"，本课用它算跳跃时长</td>
+</tr>
+</tbody>
+</table>
+<p>三个信号：</p>
+<ul>
+<li><code>animation_finished</code>：<strong>不循环</strong>的动画播到最后一帧之后发。循环动画永远不会发，这是本课最常见的坑（练习 1 会故意踩一次）。</li>
+<li><code>frame_changed</code>：每换一帧发一次，配合 <code>frame</code> 可以做"脚落地那一帧播脚步声"（练习 2）。</li>
+<li><code>animation_changed</code>：<code>animation</code> 被改成另一个动画时发。</li>
+</ul>
+<p><strong>和 Tween 的分工</strong>：第 03 课的 Tween 是"把一个数值从 A 平滑变到 B"，适合位置、缩放、透明度；帧动画是"按顺序换图"，适合角色动作。两者经常配合，本课的跳跃就是：<code>AnimatedSprite2D</code> 播蹲下 → 腾空 → 落地三帧，Tween 同时把 <code>position.y</code> 抬起来再放下去，时长按动画的帧数 ÷ FPS 算出来，两边正好对齐。</p>
+<h3 id="5-flip_h-scalex-1">5. 翻转：<code>flip_h</code> 还是 <code>scale.x = -1</code></h3>
+<p>精灵朝右画，往左走要翻过来，有两种办法：</p>
+<ul>
+<li><code>flip_h = true</code>：只把<strong>这张图</strong>水平镜像。节点本身的坐标系不变。</li>
+<li><code>scale.x = -1</code>：把<strong>整个节点连同所有子节点</strong>镜像。</li>
+</ul>
+<p>现在两者看起来一样。到第 07 课角色有了碰撞形状、第 08 课手里有了发射点之后，<code>scale.x = -1</code> 会把它们一起翻过去（有时正是你要的，比如枪口要跟着转），<code>flip_h</code> 则不会。本课先用 <code>flip_h</code>，因为我们只想翻图。</p>
+<h3 id="6">6. 谁在前、谁在后</h3>
+<p>2D 没有"深度"，画面是<strong>一层层画上去</strong>的，后画的盖住先画的。顺序规则：</p>
+<ol>
+<li><strong>树序</strong>：场景树里越靠下的节点越后画，所以在上面。本课 <code>Player</code> 排在 <code>Tree</code> 后面，走过去就挡住树。</li>
+<li><strong><code>z_index</code></strong>：「排序 → Z 索引」。数字大的后画。本课 <code>Bush</code> 在树序里排在 <code>Player</code> <strong>前面</strong>，但 Z 索引设成 1，所以它永远盖在小人上面。树序只在 Z 索引相同的节点之间比。</li>
+<li><strong>Y 排序</strong>（<code>y_sort_enabled</code>）：俯视角游戏里"站得越靠下越靠前"的规则，父节点打开后，子节点按 <code>position.y</code> 排序。练习 5 会做。</li>
+</ol>
+<h3 id="7">7. 几个小知识点</h3>
+<ul>
+<li><strong><code>Input.get_axis("move_left", "move_right")</code></strong>：两个动作合成一个数：左 -1、右 +1、都没按 0、都按了 0。比写两个 <code>if</code> 干净。四个方向的版本是 <code>Input.get_vector()</code>（练习 5，第 06 课正式用）。</li>
+<li><strong><code>clampf(x, 16.0, get_viewport_rect().size.x - 16.0)</code></strong>：把 x 夹在范围内，角色不会跑出画面。<code>get_viewport_rect().size</code> 是视口大小（本课是 384×216），比写死数字好，以后改视口不用改代码。</li>
+<li><strong><code>&amp;"jump"</code></strong>：<code>StringName</code> 字面量。动画名、信号名、动作名这类"内部名字"Godot 用 <code>StringName</code> 存，比较起来比普通字符串快。写 <code>"jump"</code> 也能用（会自动转换），写 <code>&amp;"jump"</code> 更准确、更快。</li>
+<li><strong><code>"position:y"</code></strong>：Tween 的属性路径可以用冒号深入到子属性，只动 y 不碰 x。</li>
+<li><strong><code>centered</code> 与 <code>offset</code></strong>：<code>Sprite2D</code> / <code>AnimatedSprite2D</code> 默认以图片中心为节点原点。<code>offset</code> 可以把图相对原点挪开，练习 5 用它把原点挪到脚底。</li>
+</ul>
+<h2 id="_4">动手操作：在编辑器里从零搭建</h2>
+<p>本课的素材在工程的 <code>assets/sprites/</code> 里，共 5 张 PNG：<code>hero_sheet.png</code>（角色精灵表）、<code>coin_sheet.png</code>（金币 6 帧）、<code>tree.png</code>、<code>bush.png</code>、<code>ground.png</code>。自己搭的时候把整个文件夹复制过去就行。</p>
+<h3 id="1">第 1 步：新建工程并做像素风设置</h3>
+<ol>
+<li>项目管理器 → 「创建」，名称 <code>05 Sprites And Animation</code>，渲染器选「兼容」。</li>
+<li>「项目 → 项目设置 → 常规」，先打开右上角的「高级设置」开关（窗口覆盖是高级选项，不开看不到）。</li>
+<li>「显示 → 窗口」：视口宽度 <code>384</code>、视口高度 <code>216</code>；窗口宽度覆盖 <code>1152</code>、窗口高度覆盖 <code>648</code>；「拉伸 → 模式」选 <code>canvas_items</code>，「宽高比」选 <code>keep</code>。</li>
+<li>「渲染 → 纹理 → 画布纹理 → 默认纹理过滤」选 <code>Nearest</code>。</li>
+<li>「渲染 → 环境 → 默认清除颜色」挑个淡蓝色当天空（本课是 <code>#8fc7ed</code>）。</li>
+</ol>
+<h3 id="2_1">第 2 步：导入素材</h3>
+<p>把 <code>assets</code> 文件夹整个拖进左下角的「文件系统」面板（或者用资源管理器复制进工程目录再切回 Godot）。等一两秒，每张 PNG 旁边会出现同名的 <code>.import</code> 文件。点一下 <code>hero_sheet.png</code>，右上角「导入」面板能看到导入参数，本课全部保持默认。</p>
+<h3 id="3_1">第 3 步：地面</h3>
+<ol>
+<li>「场景 → 新建场景」，根节点选「2D 场景」（Node2D），改名 <code>Main</code>，保存为 <code>scenes/main.tscn</code>。</li>
+<li>添加子节点 <code>Sprite2D</code>，改名 <code>Ground</code>。把 <code>ground.png</code> 从「文件系统」拖到检查器的「Texture（纹理）」槽里。</li>
+<li>「区域（Region）→ 启用」打勾，「矩形」填 x <code>0</code>、y <code>0</code>、w <code>384</code>、h <code>16</code>。这时图会被拉成一长条还是只显示一格？先别管，下一步解决。</li>
+<li>往下翻到「CanvasItem → 纹理（Texture）→ 重复（Repeat）」，选「启用」。现在 16×16 的瓦片在 384×16 的区域里铺了 24 遍。</li>
+<li>「Transform → 位置」填 <code>(192, 208)</code>：中心在画面底部正中。</li>
+</ol>
+<h3 id="4">第 4 步：树和灌木</h3>
+<ol>
+<li>再加两个 <code>Sprite2D</code>：<code>Tree</code> 用 <code>tree.png</code>，位置 <code>(262, 176)</code>；<code>Bush</code> 用 <code>bush.png</code>，位置 <code>(176, 192)</code>。</li>
+<li>选中 <code>Bush</code>，「CanvasItem → 排序（Ordering）→ Z 索引」填 <code>1</code>。</li>
+<li>场景树里的顺序从上到下应该是 <code>Ground</code>、<code>Tree</code>、<code>Bush</code>。顺序错了拖一下。</li>
+</ol>
+<h3 id="5-sprite2d">第 5 步：金币场景（Sprite2D 切精灵表）</h3>
+<ol>
+<li>「场景 → 新建场景」，根节点选「其他节点」→ <code>Sprite2D</code>，改名 <code>Coin</code>。</li>
+<li>Texture 槽拖入 <code>coin_sheet.png</code>。此时显示的是整条 6 帧。</li>
+<li>「动画（Animation）→ 水平帧数（Hframes）」填 <code>6</code>，图立刻只剩第一帧。拖动「帧（Frame）」滑块从 0 到 5，看它转一圈。</li>
+<li>挂脚本 <code>scripts/coin.gd</code>（内容在下一节），保存场景为 <code>scenes/coin.tscn</code>。</li>
+<li>回到 <code>main.tscn</code>，选中 <code>Main</code>，点「实例化子场景」（链条图标，Ctrl+Shift+A）选 <code>coin.tscn</code>，放两枚：<code>Coin</code> 在 <code>(120, 156)</code>，<code>Coin2</code> 在 <code>(300, 148)</code>。给 <code>Coin2</code> 的「帧」填 <code>3</code>，两枚就不同步了（这是第 04 课讲的实例属性覆盖）。</li>
+</ol>
+<h3 id="6-animatedsprite2d">第 6 步：玩家场景（AnimatedSprite2D）</h3>
+<ol>
+<li>「场景 → 新建场景」，根节点选 <code>AnimatedSprite2D</code>，改名 <code>Player</code>。</li>
+<li>检查器里「Sprite Frames（精灵帧）」槽点下拉 → 「新建 SpriteFrames」，再点一下新建出来的资源，底部会弹出「精灵帧」面板。</li>
+<li>面板左侧的动画列表里已经有一个 <code>default</code>，双击改名为 <code>idle</code>。</li>
+<li>面板右侧工具栏点「从精灵表添加帧」（网格图标，名称以悬停提示为准），选 <code>hero_sheet.png</code>。弹出的对话框里把「水平」设 <code>6</code>、「垂直」设 <code>3</code>，图被切成 18 格。依次点第一行的前 4 格（选中会高亮），点右下角「添加 4 帧」。</li>
+<li>把 <code>idle</code> 的「速度」设为 <code>6</code> FPS，「循环」保持打开。</li>
+<li>点「添加动画」（左上角 + 号），命名 <code>run</code>，同样从精灵表添加第二行 6 格，速度 <code>10</code>，循环开。</li>
+<li>再添加 <code>jump</code>，第三行 3 格，速度 <code>8</code>，<strong>循环关掉</strong>（点一下循环按钮让它灭）。</li>
+<li>选回 <code>idle</code>，点「加载时自动播放」按钮，让场景一进来就播待机。检查器里「Animation」会显示 <code>idle</code>。</li>
+<li>挂脚本 <code>scripts/player.gd</code>，保存为 <code>scenes/player.tscn</code>。</li>
+</ol>
+<h3 id="7_1">第 7 步：输入映射</h3>
+<p>「项目 → 项目设置 → 输入映射」，添加四个动作并绑定按键：</p>
+<table>
+<thead>
+<tr>
+<th>动作</th>
+<th>按键</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>move_left</code></td>
+<td>←、A</td>
+</tr>
+<tr>
+<td><code>move_right</code></td>
+<td>→、D</td>
+</tr>
+<tr>
+<td><code>jump</code></td>
+<td>空格</td>
+</tr>
+<tr>
+<td><code>toggle_filter</code></td>
+<td>F</td>
+</tr>
+</tbody>
+</table>
+<h3 id="8">第 8 步：组装主场景</h3>
+<ol>
+<li>回到 <code>main.tscn</code>，实例化 <code>player.tscn</code>，位置 <code>(80, 185)</code>（32×32 的图中心在 185，脚底正好踩在 200 的草地上）。</li>
+<li>添加 <code>Label</code>，改名 <code>HintLabel</code>，位置 <code>(6, 4)</code>，「Theme Overrides → Font Sizes → Font Size」填 <code>11</code>，文字随便写（脚本会覆盖）。</li>
+<li>给 <code>Main</code> 挂脚本 <code>scripts/main.gd</code>。</li>
+<li>最终树序：<code>Ground</code>、<code>Tree</code>、<code>Bush</code>、<code>Coin</code>、<code>Coin2</code>、<code>Player</code>、<code>HintLabel</code>。</li>
+<li>「项目 → 项目设置 → 应用 → 运行 → 主场景」确认是 <code>main.tscn</code>，F5 运行。</li>
+</ol>
+<h3 id="9">第 9 步：试一试</h3>
+<ul>
+<li>按住 → 走到树前面：小人挡住树（树序）。再走到灌木处：小人被灌木挡住（Z 索引）。</li>
+<li>按 F：所有东西一起变糊；再按 F 变回来。这就是过滤的继承链。</li>
+<li>把 <code>Player</code> 的「纹理 → 过滤」单独改成 <code>Nearest</code>，再按 F：只有小人保持清晰。试完改回「继承父节点」。</li>
+</ul>
+<h2 id="_5">代码逐行讲解</h2>
+<h3 id="coingd">coin.gd</h3>
+<div class="hl"><pre><span></span><code><span class="k">extends</span><span class="w"> </span><span class="n">Sprite2D</span>
+
+<span class="c1">## 每秒换几帧。AnimatedSprite2D 里的「速度」就是这个数</span>
+<span class="err">@</span><span class="k">export</span><span class="w"> </span><span class="k">var</span><span class="w"> </span><span class="n">fps</span><span class="p">:</span><span class="w"> </span><span class="nb nb-Type">float</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">10.0</span>
+
+<span class="c1">## 距离上次换帧过了多久</span>
+<span class="k">var</span><span class="w"> </span><span class="n">elapsed</span><span class="p">:</span><span class="w"> </span><span class="nb nb-Type">float</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0</span>
+
+
+<span class="k">func</span><span class="w"> </span><span class="n">_process</span><span class="p">(</span><span class="n">delta</span><span class="p">:</span><span class="w"> </span><span class="nb nb-Type">float</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nb nb-Type">void</span><span class="p">:</span>
+<span class="w">    </span><span class="n">elapsed</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">delta</span>
+<span class="w">    </span><span class="k">var</span><span class="w"> </span><span class="n">frame_time</span><span class="p">:</span><span class="w"> </span><span class="nb nb-Type">float</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1.0</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">fps</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">elapsed</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">frame_time</span><span class="p">:</span>
+<span class="w">        </span><span class="n">elapsed</span><span class="w"> </span><span class="o">-=</span><span class="w"> </span><span class="n">frame_time</span>
+<span class="w">        </span><span class="c1"># hframes * vframes 是总帧数，取余让最后一帧之后回到第 0 帧</span>
+<span class="w">        </span><span class="n">frame</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">frame</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="p">(</span><span class="n">hframes</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">vframes</span><span class="p">)</span>
+</code></pre></div>
+
+<p>把每帧的 <code>delta</code> 攒起来，攒够 <code>1 / fps</code> 秒就换一帧并扣掉这段时间（不是清零，这样多出来的零头不会丢）。<code>(frame + 1) % 6</code> 在 0 到 5 之间循环。这十几行就是帧动画的本质，<code>AnimatedSprite2D</code> 内部干的是同一件事，只是多管了"多个动画、各自参数"。</p>
+<h3 id="playergd">player.gd</h3>
+<div class="hl"><pre><span></span><code><span class="k">extends</span><span class="w"> </span><span class="n">AnimatedSprite2D</span>
+
+<span class="c1">## 每秒移动多少像素。视口只有 384 像素宽，所以数值比上一课小</span>
+<span class="err">@</span><span class="k">export</span><span class="w"> </span><span class="k">var</span><span class="w"> </span><span class="n">speed</span><span class="p">:</span><span class="w"> </span><span class="nb nb-Type">float</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">80.0</span>
+<span class="c1">## 跳多高（像素）</span>
+<span class="err">@</span><span class="k">export</span><span class="w"> </span><span class="k">var</span><span class="w"> </span><span class="n">jump_height</span><span class="p">:</span><span class="w"> </span><span class="nb nb-Type">float</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">24.0</span>
+
+<span class="c1">## 跳跃期间不响应移动，jump 动画播完再回到 idle</span>
+<span class="k">var</span><span class="w"> </span><span class="n">is_jumping</span><span class="p">:</span><span class="w"> </span><span class="nb nb-Type">bool</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">false</span>
+
+
+<span class="k">func</span><span class="w"> </span><span class="n">_ready</span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nb nb-Type">void</span><span class="p">:</span>
+<span class="w">    </span><span class="n">animation_finished</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">_on_animation_finished</span><span class="p">)</span>
+</code></pre></div>
+
+<p>脚本直接挂在 <code>AnimatedSprite2D</code> 上，所以 <code>play()</code>、<code>flip_h</code>、<code>animation</code> 都是自己的成员，不用 <code>$</code> 引用。<code>animation_finished</code> 只有不循环的 <code>jump</code> 会发。</p>
+<div class="hl"><pre><span></span><code><span class="k">func</span><span class="w"> </span><span class="n">_process</span><span class="p">(</span><span class="n">delta</span><span class="p">:</span><span class="w"> </span><span class="nb nb-Type">float</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nb nb-Type">void</span><span class="p">:</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">is_jumping</span><span class="p">:</span>
+<span class="w">        </span><span class="k">return</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">Input</span><span class="o">.</span><span class="n">is_action_just_pressed</span><span class="p">(</span><span class="s2">&quot;jump&quot;</span><span class="p">):</span>
+<span class="w">        </span><span class="n">_jump</span><span class="p">()</span>
+<span class="w">        </span><span class="k">return</span>
+<span class="w">    </span><span class="c1"># 左 -1、右 +1、都没按 0、都按了 0</span>
+<span class="w">    </span><span class="k">var</span><span class="w"> </span><span class="n">direction</span><span class="p">:</span><span class="w"> </span><span class="nb nb-Type">float</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Input</span><span class="o">.</span><span class="n">get_axis</span><span class="p">(</span><span class="s2">&quot;move_left&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;move_right&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">direction</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mf">0.0</span><span class="p">:</span>
+<span class="w">        </span><span class="n">play</span><span class="p">(</span><span class="s2">&quot;idle&quot;</span><span class="p">)</span>
+<span class="w">        </span><span class="k">return</span>
+<span class="w">    </span><span class="n">position</span><span class="o">.</span><span class="n">x</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">direction</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">speed</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">delta</span>
+<span class="w">    </span><span class="n">position</span><span class="o">.</span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">clampf</span><span class="p">(</span><span class="n">position</span><span class="o">.</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="mf">16.0</span><span class="p">,</span><span class="w"> </span><span class="n">get_viewport_rect</span><span class="p">()</span><span class="o">.</span><span class="n">size</span><span class="o">.</span><span class="n">x</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mf">16.0</span><span class="p">)</span>
+<span class="w">    </span><span class="c1"># 图是朝右画的，往左走就水平翻转</span>
+<span class="w">    </span><span class="n">flip_h</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">direction</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mf">0.0</span>
+<span class="w">    </span><span class="n">play</span><span class="p">(</span><span class="s2">&quot;run&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<p>顺序很重要：跳跃中什么都不管；按了跳就起跳并返回；没按方向就待机并返回；剩下的才是移动。每种情况都 <code>return</code>，比一堆 <code>if elif</code> 嵌套好读。</p>
+<p><code>play("idle")</code> 和 <code>play("run")</code> 每帧都在调。前面说过，同名动画正在播时 <code>play()</code> 不会重头开始，所以这样写是安全的。另一种常见写法是先判断 <code>if animation != &amp;"run": play("run")</code>，效果相同，看个人习惯。</p>
+<p>移动用的是 <code>position.x +=</code>，这是最朴素的移动方式。下一课换成 <code>CharacterBody2D</code>，它会处理碰撞和推挤。</p>
+<div class="hl"><pre><span></span><code><span class="k">func</span><span class="w"> </span><span class="n">_jump</span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nb nb-Type">void</span><span class="p">:</span>
+<span class="w">    </span><span class="n">is_jumping</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">true</span>
+<span class="w">    </span><span class="n">play</span><span class="p">(</span><span class="s2">&quot;jump&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="c1"># 帧动画只负责换图，位置交给 Tween（第 03 课），时长按动画的帧数和速度算出来，两边正好对齐</span>
+<span class="w">    </span><span class="k">var</span><span class="w"> </span><span class="n">duration</span><span class="p">:</span><span class="w"> </span><span class="nb nb-Type">float</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sprite_frames</span><span class="o">.</span><span class="n">get_frame_count</span><span class="p">(</span><span class="s2">&quot;jump&quot;</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">sprite_frames</span><span class="o">.</span><span class="n">get_animation_speed</span><span class="p">(</span><span class="s2">&quot;jump&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="k">var</span><span class="w"> </span><span class="n">tween</span><span class="p">:</span><span class="w"> </span><span class="n">Tween</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">create_tween</span><span class="p">()</span>
+<span class="w">    </span><span class="n">tween</span><span class="o">.</span><span class="n">tween_property</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;position:y&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">position</span><span class="o">.</span><span class="n">y</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">jump_height</span><span class="p">,</span><span class="w"> </span><span class="n">duration</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">2.0</span><span class="p">)</span><span class="w"> </span>\
+<span class="w">        </span><span class="o">.</span><span class="n">set_ease</span><span class="p">(</span><span class="n">Tween</span><span class="o">.</span><span class="n">EASE_OUT</span><span class="p">)</span><span class="o">.</span><span class="n">set_trans</span><span class="p">(</span><span class="n">Tween</span><span class="o">.</span><span class="n">TRANS_QUAD</span><span class="p">)</span>
+<span class="w">    </span><span class="n">tween</span><span class="o">.</span><span class="n">tween_property</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;position:y&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">position</span><span class="o">.</span><span class="n">y</span><span class="p">,</span><span class="w"> </span><span class="n">duration</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">2.0</span><span class="p">)</span><span class="w"> </span>\
+<span class="w">        </span><span class="o">.</span><span class="n">set_ease</span><span class="p">(</span><span class="n">Tween</span><span class="o">.</span><span class="n">EASE_IN</span><span class="p">)</span><span class="o">.</span><span class="n">set_trans</span><span class="p">(</span><span class="n">Tween</span><span class="o">.</span><span class="n">TRANS_QUAD</span><span class="p">)</span>
+</code></pre></div>
+
+<p><code>jump</code> 有 3 帧、8 FPS，所以 <code>duration</code> 是 0.375 秒。Tween 前一半往上（<code>EASE_OUT</code>，先快后慢，像真的起跳），后一半往下（<code>EASE_IN</code>，先慢后快，像真的落地）。两个 <code>tween_property</code> 默认串联，第 03 课讲过。</p>
+<p>注意第二个 <code>tween_property</code> 的目标 <code>position.y</code> 是在<strong>创建 Tween 时</strong>读的，那时还在地面，所以落回来的就是起跳前的高度。</p>
+<div class="hl"><pre><span></span><code><span class="k">func</span><span class="w"> </span><span class="n">_on_animation_finished</span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nb nb-Type">void</span><span class="p">:</span>
+<span class="w">    </span><span class="c1"># 只有不循环的动画会发这个信号，本课只有 jump</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">animation</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="o">&amp;</span><span class="s2">&quot;jump&quot;</span><span class="p">:</span>
+<span class="w">        </span><span class="n">is_jumping</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">false</span>
+<span class="w">        </span><span class="n">play</span><span class="p">(</span><span class="s2">&quot;idle&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<p>跳完解锁，回到待机。如果 <code>jump</code> 不小心勾了循环，这个信号永远不来，小人就永远锁在跳跃里。</p>
+<h3 id="maingd">main.gd</h3>
+<div class="hl"><pre><span></span><code><span class="k">extends</span><span class="w"> </span><span class="n">Node2D</span>
+
+<span class="err">@</span><span class="k">onready</span><span class="w"> </span><span class="k">var</span><span class="w"> </span><span class="n">hint_label</span><span class="p">:</span><span class="w"> </span><span class="n">Label</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">$</span><span class="n">HintLabel</span>
+
+
+<span class="k">func</span><span class="w"> </span><span class="n">_ready</span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nb nb-Type">void</span><span class="p">:</span>
+<span class="w">    </span><span class="n">_update_hint</span><span class="p">()</span>
+
+
+<span class="k">func</span><span class="w"> </span><span class="n">_unhandled_input</span><span class="p">(</span><span class="n">event</span><span class="p">:</span><span class="w"> </span><span class="n">InputEvent</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nb nb-Type">void</span><span class="p">:</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">event</span><span class="o">.</span><span class="n">is_action_pressed</span><span class="p">(</span><span class="s2">&quot;toggle_filter&quot;</span><span class="p">):</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="n">texture_filter</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">TEXTURE_FILTER_PARENT_NODE</span><span class="p">:</span>
+<span class="w">            </span><span class="n">texture_filter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">TEXTURE_FILTER_LINEAR</span>
+<span class="w">        </span><span class="k">else</span><span class="p">:</span>
+<span class="w">            </span><span class="n">texture_filter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">TEXTURE_FILTER_PARENT_NODE</span>
+<span class="w">        </span><span class="n">_update_hint</span><span class="p">()</span>
+
+
+<span class="k">func</span><span class="w"> </span><span class="n">_update_hint</span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nb nb-Type">void</span><span class="p">:</span>
+<span class="w">    </span><span class="k">var</span><span class="w"> </span><span class="n">filter_name</span><span class="p">:</span><span class="w"> </span><span class="nb nb-Type">String</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;Nearest 清晰&quot;</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">texture_filter</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">TEXTURE_FILTER_PARENT_NODE</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s2">&quot;Linear 模糊&quot;</span>
+<span class="w">    </span><span class="n">hint_label</span><span class="o">.</span><span class="n">text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;方向键 / A D 移动   空格 跳   F 切换过滤（当前 </span><span class="si">%s</span><span class="s2">）&quot;</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="n">filter_name</span>
+</code></pre></div>
+
+<p><code>texture_filter</code> 是每个 2D 节点都有的属性，<code>TEXTURE_FILTER_PARENT_NODE</code> 是「继承父节点」。<code>Main</code> 是根节点，它继承的就是项目设置里的 Nearest。切成 <code>TEXTURE_FILTER_LINEAR</code> 后，所有子节点因为也是「继承」，一起变糊。按键是一次性输入，所以用第 02 课讲的事件方式写在 <code>_unhandled_input</code> 里。</p>
+<h3 id="spriteframes">场景文件里的 SpriteFrames</h3>
+<p>打开 <code>player.tscn</code> 看一眼，编辑器替你写的东西大概长这样（节选）：</p>
+<div class="hl"><pre><span></span><code>[sub_resource type=&quot;AtlasTexture&quot; id=&quot;AtlasTexture_run_0&quot;]
+atlas = ExtResource(&quot;1_sheet&quot;)
+region = Rect2(0, 32, 32, 32)
+
+[sub_resource type=&quot;SpriteFrames&quot; id=&quot;SpriteFrames_hero&quot;]
+animations = [{
+&quot;frames&quot;: [{
+&quot;duration&quot;: 1.0,
+&quot;texture&quot;: SubResource(&quot;AtlasTexture_run_0&quot;)
+}, ...],
+&quot;loop&quot;: true,
+&quot;name&quot;: &amp;&quot;run&quot;,
+&quot;speed&quot;: 10.0
+}, ...]
+</code></pre></div>
+
+<p>每一帧是一个 <code>AtlasTexture</code>：引用整张精灵表 + 一个 32×32 的矩形。<code>run</code> 的第 0 帧矩形在 <code>(0, 32)</code>，正是精灵表第二行第一格。<code>duration</code> 是单帧时长倍率，默认 1，把某一帧设成 2 它就停留两倍时间，不用复制帧。</p>
+<h2 id="_6">练习题</h2>
+<ol>
+<li><strong>改参数，不写代码。</strong> 在「精灵帧」面板里：把 <code>run</code> 的速度改成 16，看小人跑得更急；把 <code>idle</code> 的循环关掉，看它眨一次眼就定住；把 <code>jump</code> 的循环<strong>打开</strong>，运行后按一次空格。观察发生了什么，解释原因，然后全部改回去。</li>
+<li><strong>脚步时机。</strong> 奔跑动画的第 0 帧和第 3 帧是脚落地的瞬间。连接 <code>frame_changed</code> 信号，在这两帧打印 <code>step</code>。以后换成播脚步声或冒尘土就是同一个位置。提示：回调里要同时判断 <code>animation</code> 和 <code>frame</code>。</li>
+<li><strong>金币改用 Timer。</strong> 把 <code>coin.gd</code> 里手写的计时换成一个 <code>Timer</code> 子节点（第 03 课），<code>fps</code> 仍然可以在检查器里调。想一想两种写法各有什么好处。</li>
+<li><strong>Shift 冲刺。</strong> 新建动作 <code>sprint</code> 绑定 Shift。按住时移动速度和动画速度都变成 2 倍。提示：<code>speed_scale</code>；停下和起跳时记得复位。</li>
+<li><strong>挑战：Y 排序。</strong> 让小人能上下走（新动作 <code>move_up</code> / <code>move_down</code>，用 <code>Input.get_vector()</code>），并且"站得越靠下越靠前"：走到灌木上方被灌木挡住，走到灌木下方挡住灌木，树也一样。提示：<code>Main</code> 打开 Y 排序；Y 排序比的是节点的 <code>position.y</code>，所以要用 <code>offset</code> 把每个精灵的原点挪到<strong>脚底</strong>；跳跃不能再改 <code>position.y</code>，改 <code>offset.y</code>。做完把 <code>Bush</code> 的 Z 索引去掉。</li>
+</ol>
+<details>
+<summary>参考答案</summary>
+<p><strong>1.</strong> <code>run</code> 改 16 FPS：同样 6 帧，一圈从 0.6 秒缩到 0.375 秒，步频变快但移动速度没变，看起来像"原地小碎步"，所以动画速度和移动速度要配套调（练习 4 就是这么做的）。<code>idle</code> 关循环：播到第 3 帧（闭眼）停住，<code>animation_finished</code> 发了但没人处理。<code>jump</code> 开循环：按空格后小人一直蹲 → 跳 → 落反复播，再也不响应按键，因为 <code>animation_finished</code> 只有不循环的动画才发，<code>is_jumping</code> 永远回不了 <code>false</code>。</p>
+<p><strong>2.</strong> <code>player.gd</code>：</p>
+<div class="hl"><pre><span></span><code><span class="k">func</span><span class="w"> </span><span class="n">_ready</span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nb nb-Type">void</span><span class="p">:</span>
+<span class="w">    </span><span class="n">animation_finished</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">_on_animation_finished</span><span class="p">)</span>
+<span class="w">    </span><span class="n">frame_changed</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">_on_frame_changed</span><span class="p">)</span>
+
+
+<span class="k">func</span><span class="w"> </span><span class="n">_on_frame_changed</span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nb nb-Type">void</span><span class="p">:</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">animation</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="o">&amp;</span><span class="s2">&quot;run&quot;</span><span class="w"> </span><span class="ow">and</span><span class="w"> </span><span class="n">frame</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">]:</span>
+<span class="w">        </span><span class="nb">print</span><span class="p">(</span><span class="s2">&quot;step &quot;</span><span class="p">,</span><span class="w"> </span><span class="n">frame</span><span class="p">)</span>
+</code></pre></div>
+
+<p><code>frame in [0, 3]</code> 是"frame 等于 0 或 3"的简写。不判断 <code>animation</code> 的话，待机动画的第 0 帧和第 3 帧也会打印。</p>
+<p><strong>3.</strong> <code>coin.tscn</code> 里给 <code>Coin</code> 加一个 <code>Timer</code> 子节点，改名 <code>FrameTimer</code>（Wait Time、Autostart 都不用在检查器里设，脚本会管）。<code>coin.gd</code> 整个换成：</p>
+<div class="hl"><pre><span></span><code><span class="k">extends</span><span class="w"> </span><span class="n">Sprite2D</span>
+
+<span class="c1">## 每秒换几帧</span>
+<span class="err">@</span><span class="k">export</span><span class="w"> </span><span class="k">var</span><span class="w"> </span><span class="n">fps</span><span class="p">:</span><span class="w"> </span><span class="nb nb-Type">float</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">10.0</span>
+
+<span class="err">@</span><span class="k">onready</span><span class="w"> </span><span class="k">var</span><span class="w"> </span><span class="n">frame_timer</span><span class="p">:</span><span class="w"> </span><span class="n">Timer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">$</span><span class="n">FrameTimer</span>
+
+
+<span class="k">func</span><span class="w"> </span><span class="n">_ready</span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nb nb-Type">void</span><span class="p">:</span>
+<span class="w">    </span><span class="n">frame_timer</span><span class="o">.</span><span class="n">wait_time</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1.0</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">fps</span>
+<span class="w">    </span><span class="n">frame_timer</span><span class="o">.</span><span class="n">timeout</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">_on_frame_timer_timeout</span><span class="p">)</span>
+<span class="w">    </span><span class="n">frame_timer</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
+
+
+<span class="k">func</span><span class="w"> </span><span class="n">_on_frame_timer_timeout</span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nb nb-Type">void</span><span class="p">:</span>
+<span class="w">    </span><span class="n">frame</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">frame</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="p">(</span><span class="n">hframes</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">vframes</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Timer 版不用自己攒时间，逻辑一眼看懂，暂停游戏（以后的 <code>get_tree().paused</code>）时 Timer 会自动停。手写版不需要额外节点，想做"越转越快"之类的变速时只改一个变量。两种都对，小东西用手写，复杂的交给节点。</p>
+<p><strong>4.</strong> 「输入映射」添加 <code>sprint</code> 绑定 Shift。<code>player.gd</code> 的 <code>_process</code> 改成：</p>
+<div class="hl"><pre><span></span><code><span class="w">    </span><span class="k">var</span><span class="w"> </span><span class="n">direction</span><span class="p">:</span><span class="w"> </span><span class="nb nb-Type">float</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Input</span><span class="o">.</span><span class="n">get_axis</span><span class="p">(</span><span class="s2">&quot;move_left&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;move_right&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">direction</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mf">0.0</span><span class="p">:</span>
+<span class="w">        </span><span class="n">speed_scale</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1.0</span>
+<span class="w">        </span><span class="n">play</span><span class="p">(</span><span class="s2">&quot;idle&quot;</span><span class="p">)</span>
+<span class="w">        </span><span class="k">return</span>
+<span class="w">    </span><span class="k">var</span><span class="w"> </span><span class="n">sprinting</span><span class="p">:</span><span class="w"> </span><span class="nb nb-Type">bool</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Input</span><span class="o">.</span><span class="n">is_action_pressed</span><span class="p">(</span><span class="s2">&quot;sprint&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="n">speed_scale</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">2.0</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">sprinting</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="mf">1.0</span>
+<span class="w">    </span><span class="n">position</span><span class="o">.</span><span class="n">x</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">direction</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">speed</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">speed_scale</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">delta</span>
+<span class="w">    </span><span class="n">position</span><span class="o">.</span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">clampf</span><span class="p">(</span><span class="n">position</span><span class="o">.</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="mf">16.0</span><span class="p">,</span><span class="w"> </span><span class="n">get_viewport_rect</span><span class="p">()</span><span class="o">.</span><span class="n">size</span><span class="o">.</span><span class="n">x</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mf">16.0</span><span class="p">)</span>
+<span class="w">    </span><span class="n">flip_h</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">direction</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mf">0.0</span>
+<span class="w">    </span><span class="n">play</span><span class="p">(</span><span class="s2">&quot;run&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<p><code>_jump()</code> 开头加一行 <code>speed_scale = 1.0</code>，不然冲刺中起跳，动画快一倍而 Tween 时长没变，落地和动画就对不上。<code>speed_scale</code> 同时当了移动倍率用，所以"腿动多快"和"人走多快"永远配套，这正是练习 1 发现的问题的解法。</p>
+<p><strong>5.</strong> 分四处改。</p>
+<p>「输入映射」添加 <code>move_up</code>（↑、W）和 <code>move_down</code>（↓、S）。</p>
+<p><code>main.tscn</code>：选中 <code>Main</code>，「排序 → 启用 Y 排序」打勾。然后把三个精灵的原点挪到脚底：<code>Tree</code> 的「偏移 → 偏移」填 <code>(0, -24)</code>，位置改成 <code>(262, 200)</code>；<code>Bush</code> 偏移 <code>(0, -8)</code>，位置 <code>(176, 200)</code>，Z 索引改回 <code>0</code>；<code>Player</code> 偏移 <code>(0, -14)</code>，位置 <code>(80, 199)</code>。规律是：偏移 = 负的"脚底到图中心的距离"，位置 y = 脚底所在的 y。这样三个节点的 <code>position.y</code> 都是"脚在哪"，比起来才公平。</p>
+<p><code>player.gd</code> 的移动部分：</p>
+<div class="hl"><pre><span></span><code><span class="w">    </span><span class="c1"># 四个方向合成一个向量，斜着走时长度也是 1，不会更快</span>
+<span class="w">    </span><span class="k">var</span><span class="w"> </span><span class="n">direction</span><span class="p">:</span><span class="w"> </span><span class="nb nb-Type">Vector2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Input</span><span class="o">.</span><span class="n">get_vector</span><span class="p">(</span><span class="s2">&quot;move_left&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;move_right&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;move_up&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;move_down&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">direction</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="nb nb-Type">Vector2</span><span class="o">.</span><span class="n">ZERO</span><span class="p">:</span>
+<span class="w">        </span><span class="n">play</span><span class="p">(</span><span class="s2">&quot;idle&quot;</span><span class="p">)</span>
+<span class="w">        </span><span class="k">return</span>
+<span class="w">    </span><span class="n">position</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">direction</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">speed</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">delta</span>
+<span class="w">    </span><span class="n">position</span><span class="o">.</span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">clampf</span><span class="p">(</span><span class="n">position</span><span class="o">.</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="mf">16.0</span><span class="p">,</span><span class="w"> </span><span class="n">get_viewport_rect</span><span class="p">()</span><span class="o">.</span><span class="n">size</span><span class="o">.</span><span class="n">x</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mf">16.0</span><span class="p">)</span>
+<span class="w">    </span><span class="n">position</span><span class="o">.</span><span class="n">y</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">clampf</span><span class="p">(</span><span class="n">position</span><span class="o">.</span><span class="n">y</span><span class="p">,</span><span class="w"> </span><span class="mf">150.0</span><span class="p">,</span><span class="w"> </span><span class="mf">199.0</span><span class="p">)</span>
+<span class="w">    </span><span class="c1"># 只在有左右分量时才改朝向，纯上下走保持原来的朝向</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">direction</span><span class="o">.</span><span class="n">x</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mf">0.0</span><span class="p">:</span>
+<span class="w">        </span><span class="n">flip_h</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">direction</span><span class="o">.</span><span class="n">x</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mf">0.0</span>
+<span class="w">    </span><span class="n">play</span><span class="p">(</span><span class="s2">&quot;run&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<p><code>_jump()</code> 里的两个 <code>tween_property</code> 改成动 <code>offset:y</code>：</p>
+<div class="hl"><pre><span></span><code><span class="w">    </span><span class="k">var</span><span class="w"> </span><span class="n">ground_offset</span><span class="p">:</span><span class="w"> </span><span class="nb nb-Type">float</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">offset</span><span class="o">.</span><span class="n">y</span>
+<span class="w">    </span><span class="k">var</span><span class="w"> </span><span class="n">tween</span><span class="p">:</span><span class="w"> </span><span class="n">Tween</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">create_tween</span><span class="p">()</span>
+<span class="w">    </span><span class="n">tween</span><span class="o">.</span><span class="n">tween_property</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;offset:y&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">ground_offset</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">jump_height</span><span class="p">,</span><span class="w"> </span><span class="n">duration</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">2.0</span><span class="p">)</span><span class="w"> </span>\
+<span class="w">        </span><span class="o">.</span><span class="n">set_ease</span><span class="p">(</span><span class="n">Tween</span><span class="o">.</span><span class="n">EASE_OUT</span><span class="p">)</span><span class="o">.</span><span class="n">set_trans</span><span class="p">(</span><span class="n">Tween</span><span class="o">.</span><span class="n">TRANS_QUAD</span><span class="p">)</span>
+<span class="w">    </span><span class="n">tween</span><span class="o">.</span><span class="n">tween_property</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;offset:y&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">ground_offset</span><span class="p">,</span><span class="w"> </span><span class="n">duration</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">2.0</span><span class="p">)</span><span class="w"> </span>\
+<span class="w">        </span><span class="o">.</span><span class="n">set_ease</span><span class="p">(</span><span class="n">Tween</span><span class="o">.</span><span class="n">EASE_IN</span><span class="p">)</span><span class="o">.</span><span class="n">set_trans</span><span class="p">(</span><span class="n">Tween</span><span class="o">.</span><span class="n">TRANS_QUAD</span><span class="p">)</span>
+</code></pre></div>
+
+<p>为什么跳跃要改动 <code>offset</code>：开了 Y 排序后 <code>position.y</code> 就是"前后关系"，跳起来时 <code>position.y</code> 变小会让小人突然排到灌木后面去。<code>offset</code> 只挪图不挪原点，排序不受影响。这是俯视角游戏的通用做法：<strong>节点站在脚底，图往上画</strong>。</p>
+</details>
+<h2 id="_7">常见错误与排查</h2>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>原因</th>
+<th>解决</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>所有图都糊</td>
+<td>默认纹理过滤还是 Linear</td>
+<td>「渲染 → 纹理 → 画布纹理 → 默认纹理过滤」改 Nearest；只有一个节点糊就看它的「纹理 → 过滤」</td>
+</tr>
+<tr>
+<td>运行后窗口很小，画面只占一角</td>
+<td>没设窗口覆盖，或拉伸模式还是 <code>disabled</code></td>
+<td>打开「高级设置」填窗口覆盖；拉伸模式选 <code>canvas_items</code></td>
+</tr>
+<tr>
+<td>整张精灵表显示出来了</td>
+<td><code>Sprite2D</code> 的 Hframes 没设；或 <code>AnimatedSprite2D</code> 用「添加帧（从文件）」把整图加成一帧</td>
+<td>填 Hframes；用「从精灵表添加帧」</td>
+</tr>
+<tr>
+<td>小人按一次空格后就锁死</td>
+<td><code>jump</code> 勾了循环，<code>animation_finished</code> 不会发</td>
+<td>「精灵帧」面板里把 <code>jump</code> 的循环关掉</td>
+</tr>
+<tr>
+<td>小人不动画，一直第一帧</td>
+<td>没勾「加载时自动播放」且脚本没 <code>play()</code>；或 <code>animation_finished</code> 回调把它 <code>stop()</code> 了</td>
+<td>勾自动播放，对照 <code>player.gd</code></td>
+</tr>
+<tr>
+<td>报 <code>Animation 'run' doesn't exist</code></td>
+<td>动画名拼写或大小写不一致</td>
+<td>面板里的名字和代码里的字符串逐字对照</td>
+</tr>
+<tr>
+<td>奔跑动画只停在第一帧</td>
+<td>每帧调了 <code>play("run")</code> 之前先调了 <code>stop()</code>，或者用 <code>frame = 0</code> 重置</td>
+<td>去掉多余的 <code>stop()</code> / <code>frame = 0</code></td>
+</tr>
+<tr>
+<td>往左走图不翻</td>
+<td>忘了 <code>flip_h</code>；或用 <code>scale.x = -1</code> 翻转导致位置也跟着变</td>
+<td>用 <code>flip_h = direction &lt; 0.0</code></td>
+</tr>
+<tr>
+<td>地面只显示一格</td>
+<td>「重复」没启用，或「区域」没启用</td>
+<td>两个都要开</td>
+</tr>
+<tr>
+<td>小人在灌木后面却盖住了灌木</td>
+<td><code>Bush</code> 的 Z 索引没设，或者被拖到了 <code>Player</code> 下面而你以为靠树序</td>
+<td>Z 索引填 1</td>
+</tr>
+<tr>
+<td>报 <code>Node not found: "HintLabel"</code></td>
+<td>节点名不一致，或 Label 没放在 <code>Main</code> 直接下面</td>
+<td>对照场景树，<code>$HintLabel</code> 是相对于脚本所在节点的路径</td>
+</tr>
+<tr>
+<td><code>.import</code> 文件报错、图片是红叉</td>
+<td>PNG 放在工程文件夹外面，或者文件被移动后 <code>.import</code> 没跟着走</td>
+<td>把 PNG 复制进工程；移动文件在 Godot 的「文件系统」面板里拖，别在资源管理器里挪</td>
+</tr>
+<tr>
+<td>精灵表切出来的帧边缘有相邻帧的杂色</td>
+<td>过滤是 Linear 时会把相邻像素混进来</td>
+<td>改 Nearest；真要用 Linear，精灵表每格之间留 1 像素透明间隔</td>
+</tr>
+<tr>
+<td>按 F 没反应</td>
+<td>输入映射里动作名不是 <code>toggle_filter</code></td>
+<td>检查拼写</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_8">下一课预告</h2>
+<p>第 06 课：<strong>CharacterBody2D：键盘控制角色</strong>。把本课的 <code>Player</code> 包进 <code>CharacterBody2D</code>，用 <code>velocity</code> 和 <code>move_and_slide()</code> 移动，<code>Input.get_vector()</code> 读四个方向，碰到边界会停下而不是穿过去。<code>AnimatedSprite2D</code> 变成它的子节点，动画切换逻辑原样搬过去。</p>
+<nav class="bottom"><a href="../04_whack_a_mole/README.html">← 上一课：第 04 课：阶段小项目「打地鼠」</a><span></span></nav>
+</div>
+</body>
+</html>

@@ -393,6 +393,39 @@ Button 默认松开才算点击（Button Release）。要手感快改成 Button 
 <code>"%d，%d" % [a, b]</code>，多个值放进数组。</p>
 <p><strong><code>maxi</code> / <code>maxf</code> / <code>mini</code> / <code>minf</code> / <code>clampi</code> / <code>clampf</code></strong>
 整数版和浮点版的取大、取小、夹在范围内。<code>maxf(0.3, x)</code> 保证不小于 0.3。</p>
+<h2 id="05">第 05 课引入</h2>
+<p><strong>导入与 <code>.import</code> 文件</strong>
+PNG 拖进「文件系统」面板后 Godot 自动导入：转成显卡格式存进 <code>.godot/imported/</code>，并在原文件旁生成同名 <code>.import</code> 记录参数。代码里引用的是原始路径 <code>res://assets/...png</code>。<code>.import</code> 要和图片一起提交；<code>.godot/</code> 不提交，删了会重建。移动文件在「文件系统」面板里拖，别在资源管理器里挪。</p>
+<p><strong>像素风三件套</strong>
+视口设小（如 384×216）、窗口覆盖设大（1152×648）+ 拉伸模式 <code>canvas_items</code> / 宽高比 <code>keep</code>、默认纹理过滤 <code>Nearest</code>。Linear 放大时取相邻像素平均色，照片自然、像素画糊；Nearest 直接复制颜色，像素锐利。</p>
+<p><strong><code>texture_filter</code> 继承链</strong>
+每个 <code>CanvasItem</code> 都有「纹理 → 过滤」，默认「继承父节点」，一路继承到根节点再到项目设置。改根节点的 <code>texture_filter</code>，所有写着「继承」的子节点一起变。<code>texture_repeat</code> 同理。</p>
+<p><strong><code>Sprite2D</code> 切精灵表</strong>
+<code>hframes</code> / <code>vframes</code> 把纹理均分，<code>frame</code> 选第几格（从 0 数，先左后右、先上后下）。手写帧动画：<code>_process</code> 里攒 <code>delta</code>，够 <code>1 / fps</code> 就 <code>frame = (frame + 1) % (hframes * vframes)</code>。</p>
+<p><strong>Region + Repeat 平铺</strong>
+<code>Sprite2D</code> 开「区域」并把 <code>region_rect</code> 设得比纹理大，再把「纹理 → 重复」设为启用，纹理会平铺填满区域。铺地面、背景条最省事；大地图用 <code>TileMapLayer</code>。</p>
+<p><strong><code>AnimatedSprite2D</code> 与 <code>SpriteFrames</code></strong>
+动画数据存在 <code>SpriteFrames</code> 资源里：多个动画，各有名字、帧列表（<code>AtlasTexture</code>：大图 + 矩形）、速度 FPS、是否循环。底部「精灵帧」面板里「从精灵表添加帧」切图。<code>play("名")</code> 同名正在播时不会重头开始，可以每帧调；<code>stop()</code>、<code>pause()</code>、<code>animation</code>、<code>frame</code>、<code>speed_scale</code>、<code>autoplay</code>；<code>sprite_frames.get_frame_count()</code> / <code>get_animation_speed()</code> 查参数；某帧的 <code>duration</code> 设 2 就停留两倍时间。</p>
+<p><strong><code>AnimatedSprite2D</code> 的信号</strong>
+<code>animation_finished</code> 只有<strong>不循环</strong>的动画播完才发（循环动画永远不发，是最常见的坑）；<code>frame_changed</code> 每换一帧发一次；<code>animation_changed</code> 换动画时发。</p>
+<p><strong>帧动画 vs Tween</strong>
+Tween 把数值从 A 平滑变到 B（位置、缩放、透明度）；帧动画按顺序换图（角色动作）。常配合用：帧动画播跳跃三帧，Tween 同时抬 <code>position.y</code>，时长 = 帧数 ÷ FPS。</p>
+<p><strong><code>flip_h</code> vs <code>scale.x = -1</code></strong>
+<code>flip_h</code> 只镜像这张图；<code>scale.x = -1</code> 镜像整个节点连同子节点（碰撞形状、发射点）。只想翻图用 <code>flip_h</code>。</p>
+<p><strong>绘制顺序</strong>
+后画的盖住先画的。规则：树序（越靠下越后画）→ <code>z_index</code>（大的后画，树序只在同 Z 之间比）→ <code>y_sort_enabled</code>（父节点打开，子节点按 <code>position.y</code> 排，越靠下越前）。Y 排序要配合 <code>offset</code> 把原点挪到脚底，跳跃动 <code>offset.y</code> 不动 <code>position.y</code>。</p>
+<p><strong><code>centered</code> / <code>offset</code></strong>
+精灵默认以图中心为原点；<code>offset</code> 把图相对原点挪开，原点不动。</p>
+<p><strong><code>Input.get_axis(负, 正)</code> / <code>Input.get_vector(左, 右, 上, 下)</code></strong>
+把两个（四个）动作合成一个数（向量）：-1 / 0 / +1。<code>get_vector</code> 斜向会归一化，长度不超过 1。</p>
+<p><strong><code>clampf</code> + <code>get_viewport_rect().size</code></strong>
+<code>clampf(position.x, 16.0, get_viewport_rect().size.x - 16.0)</code> 把位置夹在视口内，不写死视口尺寸。</p>
+<p><strong><code>StringName</code> 与 <code>&amp;"name"</code></strong>
+动画名、信号名、动作名这类内部名字 Godot 用 <code>StringName</code>，比较快。写 <code>&amp;"jump"</code> 是字面量；普通 <code>"jump"</code> 也能用，会自动转换。</p>
+<p><strong>Tween 子属性路径</strong>
+<code>tween_property(self, "position:y", ...)</code> 用冒号只动一个分量。</p>
+<p><strong><code>x in [0, 3]</code></strong>
+<code>in</code> 判断值是否在数组里，等价于 <code>x == 0 or x == 3</code>。</p>
 <nav class="bottom"><span></span><span></span></nav>
 </div>
 </body>
