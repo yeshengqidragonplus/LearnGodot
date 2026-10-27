@@ -249,8 +249,66 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 </code></pre></div>
 
 <p>或者在 Godot 项目管理器里点「导入」，选该课的 <code>project.godot</code>。</p>
-<h2 id="_2">课程进度</h2>
-<h3 id="0">阶段 0：入门（引擎基础）</h3>
+<h2 id="_2">课程总览</h2>
+<p>全程 6 个阶段、46 课，课号跨阶段连续编号。每个阶段先学几个零件，最后用一个阶段小项目把它们拼起来；阶段 3 做出来的 Roguelite 会在阶段 4 被重构成团队级代码，阶段 5 再把它打包成可上架的成品。课数是规划，学习过程中可以合并或拆分。</p>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>主题</th>
+<th>课号</th>
+<th>阶段小项目</th>
+<th>进度</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#stage-0">0 入门</a></td>
+<td>引擎基础</td>
+<td>01～04</td>
+<td>打地鼠</td>
+<td>4 / 4 ✅</td>
+</tr>
+<tr>
+<td><a href="#stage-1">1 2D 核心</a></td>
+<td>让东西动起来</td>
+<td>05～10</td>
+<td>躲避球（Dodge the Creeps）</td>
+<td>0 / 6</td>
+</tr>
+<tr>
+<td><a href="#stage-2">2 游戏系统</a></td>
+<td>把 demo 变成游戏</td>
+<td>11～18</td>
+<td>平台跳跃小游戏</td>
+<td>0 / 8</td>
+</tr>
+<tr>
+<td><a href="#stage-3">3 进阶</a></td>
+<td>表现力与数据驱动</td>
+<td>19～28</td>
+<td>俯视射击 Roguelite</td>
+<td>0 / 10</td>
+</tr>
+<tr>
+<td><a href="#stage-4">4 工程化</a></td>
+<td>像团队一样开发</td>
+<td>29～36</td>
+<td>重构阶段 3 的 Roguelite</td>
+<td>0 / 8</td>
+</tr>
+<tr>
+<td><a href="#stage-5">5 商用</a></td>
+<td>移动端适配与发布</td>
+<td>37～46</td>
+<td><code>capstone/</code> 可上架 demo</td>
+<td>0 / 10</td>
+</tr>
+</tbody>
+</table>
+<p>状态说明：✅ 已发布（标题可点击进入教程）· 👉 下一课 · ⬜ 未开始（发布后补上链接）。</p>
+<h2 id="_3">课程表</h2>
+<h3 id="stage-0">阶段 0：入门（引擎基础）</h3>
 <table>
 <thead>
 <tr>
@@ -281,51 +339,325 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 </tr>
 <tr>
 <td>04</td>
-<td>阶段小项目：打地鼠</td>
-<td>随机位置、限时目标、开始/结束界面，综合前三课</td>
-<td>⬜ 未开始</td>
+<td><a href="lessons/04_whack_a_mole/README.html">阶段小项目：打地鼠</a></td>
+<td>独立场景与实例化、带参数的信号、随机、<code>enum</code> 状态、<code>GridContainer</code>，综合前三课</td>
+<td>✅ 已发布</td>
 </tr>
 </tbody>
 </table>
-<h3 id="_3">后续阶段</h3>
+<h3 id="stage-1">阶段 1：2D 核心（让东西动起来）</h3>
 <table>
 <thead>
 <tr>
-<th>阶段</th>
-<th>主题</th>
-<th>阶段小项目</th>
+<th>课</th>
+<th>标题</th>
+<th>内容</th>
 <th>状态</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>1</td>
-<td>2D 核心：精灵、物理体、碰撞、瓦片地图、相机</td>
-<td>躲避球</td>
+<td>05</td>
+<td>Sprite2D 与 AnimatedSprite2D：精灵与帧动画</td>
+<td>导入图片与纹理过滤（像素风）、精灵表切分、<code>SpriteFrames</code>、播放与切换动画、<code>flip_h</code> 翻转、<code>z_index</code> 层级</td>
+<td>👉 下一课</td>
+</tr>
+<tr>
+<td>06</td>
+<td>CharacterBody2D：键盘控制角色</td>
+<td><code>velocity</code>、<code>move_and_slide()</code>、<code>Input.get_vector()</code>、归一化与速度、<code>clamp</code> 限制在屏幕内、按移动方向切换动画</td>
 <td>⬜ 未开始</td>
 </tr>
 <tr>
-<td>2</td>
-<td>游戏系统：单例、状态机、UI、存档、音频</td>
-<td>平台跳跃</td>
+<td>07</td>
+<td>Area2D 与碰撞检测</td>
+<td><code>CollisionShape2D</code>、<code>body_entered</code> / <code>area_entered</code>、碰撞层与遮罩入门、分组（group）、<code>queue_free()</code></td>
 <td>⬜ 未开始</td>
 </tr>
 <tr>
-<td>3</td>
-<td>进阶：Resource、对象池、Shader、粒子、导航</td>
-<td>俯视射击 Roguelite</td>
+<td>08</td>
+<td>场景实例化与生成器</td>
+<td><code>PackedScene</code> 与 <code>preload</code>、Timer 驱动生成敌人、<code>Path2D</code> / <code>PathFollow2D</code> 随机出生点、<code>VisibleOnScreenNotifier2D</code> 出屏回收、向上发信号</td>
 <td>⬜ 未开始</td>
 </tr>
 <tr>
-<td>4</td>
-<td>工程化：架构、测试、性能、本地化</td>
-<td>重构阶段 3</td>
+<td>09</td>
+<td>TileMapLayer 与 Camera2D</td>
+<td><code>TileSet</code> 导入与碰撞、<code>TileMapLayer</code> 画关卡、地形自动拼接、<code>Camera2D</code> 跟随、<code>limit</code> 边界、平滑与缩放</td>
 <td>⬜ 未开始</td>
 </tr>
 <tr>
-<td>5</td>
-<td>商用：多平台导出、平台服务、发布</td>
-<td><code>capstone/</code> 可上架 demo</td>
+<td>10</td>
+<td>阶段小项目：躲避球</td>
+<td>玩家、敌人生成、HUD 计分、开始 / 结束流程、<code>AudioStreamPlayer</code> 音乐与音效，综合第 05～09 课</td>
+<td>⬜ 未开始</td>
+</tr>
+</tbody>
+</table>
+<h3 id="stage-2">阶段 2：游戏系统（把 demo 变成游戏）</h3>
+<table>
+<thead>
+<tr>
+<th>课</th>
+<th>标题</th>
+<th>内容</th>
+<th>状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>11</td>
+<td>Autoload 单例与全局状态</td>
+<td>在项目设置里注册 Autoload、<code>GameManager</code> 管理分数与生命、跨场景数据、什么该放单例什么不该</td>
+<td>⬜ 未开始</td>
+</tr>
+<tr>
+<td>12</td>
+<td>平台跳跃物理</td>
+<td>重力、跳跃、<code>is_on_floor()</code>、土狼时间、跳跃缓冲、可变跳跃高度、单向平台、移动平台</td>
+<td>⬜ 未开始</td>
+</tr>
+<tr>
+<td>13</td>
+<td>有限状态机</td>
+<td>从 <code>enum</code> 状态机到状态节点模式、玩家 idle / run / jump / fall / hurt、敌人巡逻 / 追击、状态切换与动画联动</td>
+<td>⬜ 未开始</td>
+</tr>
+<tr>
+<td>14</td>
+<td>Control UI 与 Theme</td>
+<td>锚点与容器布局（<code>VBox</code> / <code>HBox</code> / <code>Margin</code> / <code>Grid</code>）、<code>Label</code> / <code>ProgressBar</code> / <code>TextureRect</code>、<code>Theme</code> 与样式覆盖、HUD、暂停菜单、弹窗</td>
+<td>⬜ 未开始</td>
+</tr>
+<tr>
+<td>15</td>
+<td>场景切换与过渡</td>
+<td><code>change_scene_to_packed()</code>、关卡管理器、淡入淡出过渡、后台加载（<code>load_threaded_request</code>）与加载画面、跨场景保留 UI 层</td>
+<td>⬜ 未开始</td>
+</tr>
+<tr>
+<td>16</td>
+<td>存档系统</td>
+<td><code>FileAccess</code> 写 JSON 存档、<code>ConfigFile</code> 存设置、<code>user://</code> 路径、存档槽、存档版本迁移、不要直接存 Node 引用</td>
+<td>⬜ 未开始</td>
+</tr>
+<tr>
+<td>17</td>
+<td>音频系统</td>
+<td><code>AudioStreamPlayer</code> / <code>2D</code>、音频总线与效果器、dB 与线性音量换算、音效随机变调、音乐循环与淡入淡出、音效管理器</td>
+<td>⬜ 未开始</td>
+</tr>
+<tr>
+<td>18</td>
+<td>阶段小项目：平台跳跃小游戏</td>
+<td>多关卡、收集品、敌人、生命与检查点、暂停与设置菜单、存档，综合第 11～17 课</td>
+<td>⬜ 未开始</td>
+</tr>
+</tbody>
+</table>
+<h3 id="stage-3">阶段 3：进阶（表现力与数据驱动）</h3>
+<table>
+<thead>
+<tr>
+<th>课</th>
+<th>标题</th>
+<th>内容</th>
+<th>状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>19</td>
+<td>自定义 Resource 与数据驱动</td>
+<td><code>class_name</code> + <code>extends Resource</code>、用 <code>.tres</code> 配置武器 / 敌人 / 关卡、<code>@export</code> 数组、策划改数值不改代码、Resource 共享陷阱与 <code>duplicate()</code></td>
+<td>⬜ 未开始</td>
+</tr>
+<tr>
+<td>20</td>
+<td>对象池</td>
+<td>为什么频繁 <code>instantiate</code> / <code>queue_free</code> 会卡、通用对象池、子弹与特效复用、回收时机与状态重置</td>
+<td>⬜ 未开始</td>
+</tr>
+<tr>
+<td>21</td>
+<td>物理层、射线与 ShapeCast</td>
+<td>物理层命名与规划、<code>RayCast2D</code> / <code>ShapeCast2D</code>、<code>PhysicsDirectSpaceState2D</code> 手动射线、视线检测、子弹穿透与反弹</td>
+<td>⬜ 未开始</td>
+</tr>
+<tr>
+<td>22</td>
+<td>NavigationAgent2D 寻路</td>
+<td><code>NavigationRegion2D</code> 烘焙、<code>NavigationAgent2D</code> 跟随路径、避障、动态障碍、寻路与状态机结合</td>
+<td>⬜ 未开始</td>
+</tr>
+<tr>
+<td>23</td>
+<td>AnimationPlayer 与 AnimationTree</td>
+<td>关键帧动画、动画驱动属性与方法调用、<code>AnimationTree</code> 状态机与 BlendSpace、攻击帧判定、动画事件</td>
+<td>⬜ 未开始</td>
+</tr>
+<tr>
+<td>24</td>
+<td>粒子与游戏手感</td>
+<td><code>GPUParticles2D</code> / <code>CPUParticles2D</code>、爆炸与拖尾、屏幕震动、顿帧（hit stop）、受击闪白与击退，让打击感"对味"</td>
+<td>⬜ 未开始</td>
+</tr>
+<tr>
+<td>25</td>
+<td>Shader 入门</td>
+<td><code>canvas_item</code> 着色器、<code>uniform</code> 参数、受击闪白、溶解、描边、全屏后处理、<code>ShaderMaterial</code> 共享陷阱</td>
+<td>⬜ 未开始</td>
+</tr>
+<tr>
+<td>26</td>
+<td>2D 光照与阴影</td>
+<td><code>PointLight2D</code> / <code>DirectionalLight2D</code>、<code>LightOccluder2D</code>、<code>CanvasModulate</code> 昼夜、法线贴图、光照性能注意</td>
+<td>⬜ 未开始</td>
+</tr>
+<tr>
+<td>27</td>
+<td>程序化生成与 Roguelite 循环</td>
+<td>房间模板随机拼接、种子与可复现随机、掉落表与权重随机、局内升级、一局的开始 / 结束流程</td>
+<td>⬜ 未开始</td>
+</tr>
+<tr>
+<td>28</td>
+<td>阶段小项目：俯视射击 Roguelite</td>
+<td>随机房间、多种武器与敌人、寻路、粒子与光照、局内成长，综合第 19～27 课</td>
+<td>⬜ 未开始</td>
+</tr>
+</tbody>
+</table>
+<h3 id="stage-4">阶段 4：工程化（像团队一样开发）</h3>
+<table>
+<thead>
+<tr>
+<th>课</th>
+<th>标题</th>
+<th>内容</th>
+<th>状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>29</td>
+<td>组件化架构</td>
+<td><code>HealthComponent</code> / <code>HitboxComponent</code> / <code>HurtboxComponent</code>、组合优于继承、可复用组件的接口设计</td>
+<td>⬜ 未开始</td>
+</tr>
+<tr>
+<td>30</td>
+<td>事件总线与解耦</td>
+<td>全局信号总线、观察者模式、避免硬引用与长路径 <code>get_node</code>、什么时候用总线什么时候直连</td>
+<td>⬜ 未开始</td>
+</tr>
+<tr>
+<td>31</td>
+<td>单元测试 GUT</td>
+<td>安装 GUT、测试纯逻辑与场景、模拟输入、用测试复现并修 bug、命令行跑测试</td>
+<td>⬜ 未开始</td>
+</tr>
+<tr>
+<td>32</td>
+<td>调试器与性能分析</td>
+<td>断点与远程场景树、Profiler / Monitor、draw calls 与纹理图集、常见性能陷阱（<code>_process</code> 滥用、字符串拼接、物理层过多）</td>
+<td>⬜ 未开始</td>
+</tr>
+<tr>
+<td>33</td>
+<td>本地化</td>
+<td><code>TranslationServer</code>、CSV / PO 翻译表、<code>tr()</code> 与占位符、中英文字体回退、运行时切换语言、文本长度适配</td>
+<td>⬜ 未开始</td>
+</tr>
+<tr>
+<td>34</td>
+<td>输入重映射与设置菜单</td>
+<td><code>InputMap</code> 运行时改键、手柄支持与震动、键位冲突处理、设置菜单（画面 / 音量 / 按键）与持久化</td>
+<td>⬜ 未开始</td>
+</tr>
+<tr>
+<td>35</td>
+<td>版本控制与项目规范</td>
+<td>Git 对 Godot 的注意事项、<code>.gitignore</code>、<code>.tscn</code> 冲突处理、Git LFS 管资源、目录与命名规范、Code Review 清单</td>
+<td>⬜ 未开始</td>
+</tr>
+<tr>
+<td>36</td>
+<td>阶段小项目：重构 Roguelite</td>
+<td>用组件化、事件总线、测试重构第 28 课，加入本地化与设置菜单</td>
+<td>⬜ 未开始</td>
+</tr>
+</tbody>
+</table>
+<h3 id="stage-5">阶段 5：商用（移动端适配与发布）</h3>
+<table>
+<thead>
+<tr>
+<th>课</th>
+<th>标题</th>
+<th>内容</th>
+<th>状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>37</td>
+<td>多分辨率与 UI 适配</td>
+<td>视口拉伸模式（<code>canvas_items</code> / <code>viewport</code>）、宽高比（<code>keep</code> / <code>expand</code>）、锚点适配任意比例、横竖屏切换、UI 缩放因子、用多种分辨率测试</td>
+<td>⬜ 未开始</td>
+</tr>
+<tr>
+<td>38</td>
+<td>刘海屏与安全区</td>
+<td><code>DisplayServer.get_display_safe_area()</code> / <code>get_display_cutouts()</code>、封装 SafeArea 容器把 UI 挤进安全区、Android 沉浸模式与状态栏、iOS 底部 Home 指示条、桌面端模拟安全区测试</td>
+<td>⬜ 未开始</td>
+</tr>
+<tr>
+<td>39</td>
+<td>移动端生命周期</td>
+<td>切后台 / 回前台（<code>NOTIFICATION_APPLICATION_PAUSED</code> / <code>RESUMED</code> / <code>FOCUS_IN</code> / <code>FOCUS_OUT</code>）、自动暂停与自动存档、来电打断、Android 返回键（<code>WM_GO_BACK_REQUEST</code>）、低内存警告（<code>OS_MEMORY_WARNING</code>）、低功耗模式、桌面端关闭请求</td>
+<td>⬜ 未开始</td>
+</tr>
+<tr>
+<td>40</td>
+<td>触屏输入</td>
+<td><code>TouchScreenButton</code>、虚拟摇杆、多点触控与手势、触摸模拟鼠标的项目设置、点击穿透与 UI 优先级、手感调优</td>
+<td>⬜ 未开始</td>
+</tr>
+<tr>
+<td>41</td>
+<td>导出 Windows / Android / Web</td>
+<td>导出模板、Android SDK / JDK / 签名 keystore、图标与启动画面、Web 导出与 SharedArrayBuffer、包体裁剪、<code>export_presets.cfg</code></td>
+<td>⬜ 未开始</td>
+</tr>
+<tr>
+<td>42</td>
+<td>平台服务抽象层</td>
+<td>广告 / 内购 / 成就 / 排行榜的接口设计、桌面桩实现、Android 插件机制（v2）、运行时按平台注入实现、测试模式</td>
+<td>⬜ 未开始</td>
+</tr>
+<tr>
+<td>43</td>
+<td>存档加密与云存档</td>
+<td><code>FileAccess.open_encrypted_with_pass()</code>、校验与防篡改、密钥管理、云存档同步思路与冲突处理</td>
+<td>⬜ 未开始</td>
+</tr>
+<tr>
+<td>44</td>
+<td>崩溃日志与埋点分析</td>
+<td>统一日志系统、日志文件轮转、捕获错误与堆栈、远程调试（<code>adb logcat</code>）、错误上报接口、埋点事件抽象</td>
+<td>⬜ 未开始</td>
+</tr>
+<tr>
+<td>45</td>
+<td>发布检查清单与上架</td>
+<td>版本号与构建号、图标与商店素材、隐私政策与权限声明、性能预算、QA 清单、灰度与热修思路</td>
+<td>⬜ 未开始</td>
+</tr>
+<tr>
+<td>46</td>
+<td>Capstone：可上架的完整 demo</td>
+<td>从 <code>capstone/</code> 搭起：集成全部系统，走完发布清单，产出 Windows / Android / Web 三端包</td>
 <td>⬜ 未开始</td>
 </tr>
 </tbody>

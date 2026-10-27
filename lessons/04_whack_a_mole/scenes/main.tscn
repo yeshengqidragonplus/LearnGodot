@@ -1,0 +1,83 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
+[ext_resource type="PackedScene" path="res://scenes/mole.tscn" id="2_mole"]
+
+[node name="Main" type="Node2D"]
+script = ExtResource("1_main")
+
+[node name="SpawnTimer" type="Timer" parent="."]
+wait_time = 0.8
+
+[node name="RoundTimer" type="Timer" parent="."]
+wait_time = 30.0
+one_shot = true
+
+[node name="TitleLabel" type="Label" parent="."]
+offset_top = 16.0
+offset_right = 1152.0
+offset_bottom = 76.0
+theme_override_font_sizes/font_size = 44
+text = "打地鼠"
+horizontal_alignment = 1
+
+[node name="ScoreLabel" type="Label" parent="."]
+offset_left = 24.0
+offset_top = 84.0
+offset_right = 324.0
+offset_bottom = 124.0
+theme_override_font_sizes/font_size = 28
+text = "得分：0"
+
+[node name="TimeLabel" type="Label" parent="."]
+offset_left = 828.0
+offset_top = 84.0
+offset_right = 1128.0
+offset_bottom = 124.0
+theme_override_font_sizes/font_size = 28
+text = "剩余 30.0 秒"
+horizontal_alignment = 2
+
+[node name="Holes" type="GridContainer" parent="."]
+offset_left = 320.0
+offset_top = 140.0
+offset_right = 832.0
+offset_bottom = 502.0
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 16
+columns = 3
+
+[node name="Mole1" parent="Holes" instance=ExtResource("2_mole")]
+
+[node name="Mole2" parent="Holes" instance=ExtResource("2_mole")]
+
+[node name="Mole3" parent="Holes" instance=ExtResource("2_mole")]
+
+[node name="Mole4" parent="Holes" instance=ExtResource("2_mole")]
+
+[node name="Mole5" parent="Holes" instance=ExtResource("2_mole")]
+
+[node name="Mole6" parent="Holes" instance=ExtResource("2_mole")]
+
+[node name="Mole7" parent="Holes" instance=ExtResource("2_mole")]
+
+[node name="Mole8" parent="Holes" instance=ExtResource("2_mole")]
+
+[node name="Mole9" parent="Holes" instance=ExtResource("2_mole")]
+
+[node name="MessageLabel" type="Label" parent="."]
+offset_top = 516.0
+offset_right = 1152.0
+offset_bottom = 556.0
+theme_override_font_sizes/font_size = 26
+text = "地鼠冒出来就点它。点「开始」或按空格"
+horizontal_alignment = 1
+
+[node name="StartButton" type="Button" parent="."]
+offset_left = 456.0
+offset_top = 566.0
+offset_right = 696.0
+offset_bottom = 622.0
+focus_mode = 0
+theme_override_font_sizes/font_size = 26
+text = "开始 (空格)"

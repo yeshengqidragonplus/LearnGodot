@@ -370,6 +370,29 @@ Control 的缩放和旋转中心，默认左上角 (0, 0)。设为 <code>size / 
 占位语句，什么都不做。函数体不能为空时先写它。</p>
 <p><strong>行继续符 <code>\</code></strong>
 行末写反斜杠，下一行接着这一行，用来拆开太长的链式调用。</p>
+<h2 id="04">第 04 课引入</h2>
+<p><strong>独立场景与实例化</strong>
+会重复出现的东西（地鼠、敌人、子弹）做成独立 <code>.tscn</code>，在别的场景里实例化。编辑器里：选中父节点 → 「实例化子场景」（链条图标，Ctrl+Shift+A）。文件里一行 <code>[node name="Mole1" parent="Holes" instance=ExtResource("2_mole")]</code>。改原场景，所有实例一起变。代码里动态生成用 <code>instantiate()</code>（第 05 课）。</p>
+<p><strong>实例属性覆盖</strong>
+在主场景里单独改某个实例的属性，检查器出现还原箭头，该属性写进主场景文件并覆盖原场景的值。其余属性仍跟随原场景。</p>
+<p><strong>类型化数组 <code>Array[T]</code></strong>
+<code>var moles: Array[Mole] = []</code> 只能装 Mole。<code>for mole: Mole in 数组</code> 给循环变量标类型。</p>
+<p><strong>随机</strong>
+<code>randi_range(a, b)</code> 整数（含两端）；<code>randf_range(a, b)</code> 小数；<code>randf()</code> 0 到 1，做概率用 <code>randf() &lt; 0.15</code>；<code>数组.pick_random()</code> 随机挑一个（空数组会报错，先 <code>is_empty()</code>）。Godot 4 自动换种子，不用 <code>randomize()</code>；要复现用 <code>seed(n)</code>。随机挑"合格的"东西：先过滤成新数组再挑，不要挑了再检查重试。</p>
+<p><strong><code>enum</code> 与 <code>match</code></strong>
+<code>enum State { READY, PLAYING, OVER }</code> 定义一组互斥的命名常量；<code>var state: State</code>。<code>match 值:</code> 后每个分支写 <code>State.READY:</code>，比一串 <code>if elif</code> 清楚。同一时刻只能处于一个状态的东西用 enum，别用多个布尔。</p>
+<p><strong>容器（Container）</strong>
+<code>GridContainer</code>、<code>VBoxContainer</code> 等替子节点决定位置和大小。子节点用 <code>custom_minimum_size</code> 告诉容器自己至少多大；容器里不要手改子节点 <code>position</code>。<code>columns</code>、Theme Overrides 里的 <code>h_separation</code> / <code>v_separation</code> 控制排法。</p>
+<p><strong>容器排版晚于 <code>_ready</code></strong>
+容器子节点在 <code>_ready</code> 时 <code>size</code> 可能还是 0。需要用到大小（比如设 <code>pivot_offset</code>）就连 Control 的 <code>resized</code> 信号。</p>
+<p><strong><code>action_mode</code></strong>
+Button 默认松开才算点击（Button Release）。要手感快改成 Button Press，按下就发 <code>pressed</code>。</p>
+<p><strong>样式覆盖 <code>StyleBoxFlat</code></strong>
+默认按钮深灰，<code>modulate</code> 只能变暗。<code>StyleBoxFlat.new()</code> 设 <code>bg_color</code>、<code>set_corner_radius_all()</code>，用 <code>add_theme_stylebox_override("normal", style)</code> 换底；normal / hover / pressed / disabled 四个状态各换一次。阶段 2 用 Theme 资源统一管。</p>
+<p><strong>格式化多个值</strong>
+<code>"%d，%d" % [a, b]</code>，多个值放进数组。</p>
+<p><strong><code>maxi</code> / <code>maxf</code> / <code>mini</code> / <code>minf</code> / <code>clampi</code> / <code>clampf</code></strong>
+整数版和浮点版的取大、取小、夹在范围内。<code>maxf(0.3, x)</code> 保证不小于 0.3。</p>
 <nav class="bottom"><span></span><span></span></nav>
 </div>
 </body>

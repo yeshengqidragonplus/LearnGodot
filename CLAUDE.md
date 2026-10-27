@@ -128,16 +128,16 @@ script = ExtResource("1_main")
 
 ## 课程路线图
 
-进度记录在根目录 `README.md`。路线图是规划，具体课数可以随用户学习情况调整。
+详细课表（每一课的编号、标题、内容、状态）以根目录 `README.md` 为准，课号跨阶段连续编号（01～46）。发布一课后在课表里把标题改成链接、状态改为 ✅，并把 👉 下一课 标到下一课上。路线图是规划，具体课数可以随用户学习情况合并或拆分。
 
-| 阶段 | 主题 | 覆盖内容 | 阶段小项目 |
-|---|---|---|---|
-| 0 入门 | 引擎基础 | 节点与场景树、GDScript 语法、信号、输入、Timer、Tween | 点击计数器 / 简单动画 |
-| 1 2D 核心 | 让东西动起来 | Sprite2D、AnimatedSprite2D、CharacterBody2D、Area2D 碰撞、TileMapLayer、Camera2D、场景实例化 | 躲避球（Dodge the Creeps） |
-| 2 游戏系统 | 把 demo 变成游戏 | Autoload 单例、有限状态机、Control UI 与 Theme、场景切换与过渡、存档（JSON / ConfigFile）、音频总线 | 完整的平台跳跃小游戏 |
-| 3 进阶 | 表现力与数据驱动 | 自定义 Resource、对象池、Shader、粒子、2D 光照、AnimationPlayer / AnimationTree、NavigationAgent2D、物理层与射线 | 俯视射击 Roguelite |
-| 4 工程化 | 像团队一样开发 | 组件化架构、事件总线、单元测试（GUT）、Profiler 性能分析、本地化、输入重映射与设置菜单、版本控制 | 重构阶段 3 的项目 |
-| 5 商用 | 发布 | 导出 Windows / Android / Web、平台服务抽象层（广告、内购、成就的接口 + 桩实现）、存档加密、崩溃日志、发布检查清单 | `capstone/` 可上架 demo |
+| 阶段 | 主题 | 覆盖内容 | 阶段小项目 | 课号 |
+|---|---|---|---|---|
+| 0 入门 | 引擎基础 | 节点与场景树、GDScript 语法、信号、输入、Timer、Tween | 打地鼠 | 01～04 |
+| 1 2D 核心 | 让东西动起来 | Sprite2D、AnimatedSprite2D、CharacterBody2D、Area2D 碰撞、场景实例化、TileMapLayer、Camera2D | 躲避球（Dodge the Creeps） | 05～10 |
+| 2 游戏系统 | 把 demo 变成游戏 | Autoload 单例、平台跳跃物理、有限状态机、Control UI 与 Theme、场景切换与过渡、存档（JSON / ConfigFile）、音频总线 | 完整的平台跳跃小游戏 | 11～18 |
+| 3 进阶 | 表现力与数据驱动 | 自定义 Resource、对象池、物理层与射线、NavigationAgent2D、AnimationPlayer / AnimationTree、粒子与游戏手感、Shader、2D 光照、程序化生成 | 俯视射击 Roguelite | 19～28 |
+| 4 工程化 | 像团队一样开发 | 组件化架构、事件总线、单元测试（GUT）、调试器与 Profiler、本地化、输入重映射与设置菜单、版本控制与项目规范 | 重构阶段 3 的项目 | 29～36 |
+| 5 商用 | 移动端适配与发布 | 多分辨率与 UI 适配、刘海屏与安全区、移动端生命周期（切后台 / 返回键 / 低内存）、触屏输入、导出 Windows / Android / Web、平台服务抽象层（广告、内购、成就的接口 + 桩实现）、存档加密、崩溃日志与埋点、发布检查清单 | `capstone/` 可上架 demo | 37～46 |
 
 ## GDScript / Godot 4 约定
 

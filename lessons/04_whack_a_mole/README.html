@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 04 课：阶段小项目「打地鼠」</title>
+<style>
+
+:root {
+  --bg: #ffffff; --fg: #24292f; --muted: #57606a; --border: #d0d7de;
+  --code-bg: #f6f8fa; --link: #0969da; --accent: #478cbf; --zebra: #f6f8fa;
+  --quote-bg: #f0f6fc; --summary-bg: #eef3f8;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1e1f22; --fg: #d6d9de; --muted: #9aa0a6; --border: #3a3d42;
+    --code-bg: #27292d; --link: #6cb6ff; --accent: #6fb3e0; --zebra: #25272b;
+    --quote-bg: #26303a; --summary-bg: #2b3138;
+  }
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); }
+body {
+  margin: 0; color: var(--fg); background: var(--bg);
+  font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", "Segoe UI", system-ui, sans-serif;
+  font-size: 16px; line-height: 1.75;
+}
+.page { max-width: 920px; margin: 0 auto; padding: 24px 20px 80px; }
+nav.top { display: flex; gap: 16px; flex-wrap: wrap; font-size: 14px; color: var(--muted);
+  border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 24px; }
+nav.top a { color: var(--muted); }
+nav.top a:hover { color: var(--link); }
+nav.bottom { display: flex; justify-content: space-between; gap: 16px; margin-top: 48px;
+  padding-top: 16px; border-top: 1px solid var(--border); font-size: 15px; }
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+h1 { font-size: 2em; line-height: 1.3; border-bottom: 2px solid var(--accent); padding-bottom: 8px; margin: 0 0 16px; }
+h2 { font-size: 1.5em; margin: 2.2em 0 0.8em; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+h3 { font-size: 1.2em; margin: 1.8em 0 0.6em; }
+p { margin: 0 0 1em; }
+ul, ol { padding-left: 1.6em; }
+li { margin: 0.25em 0; }
+li > p { margin: 0.3em 0; }
+blockquote { margin: 0 0 1em; padding: 10px 16px; background: var(--quote-bg);
+  border-left: 4px solid var(--accent); color: var(--muted); border-radius: 0 6px 6px 0; }
+blockquote p { margin: 0; }
+code, pre { font-family: Consolas, "Cascadia Code", "JetBrains Mono", "Noto Sans Mono CJK SC", monospace; }
+code { background: var(--code-bg); padding: 2px 6px; border-radius: 4px; font-size: 0.9em; }
+pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px;
+  padding: 14px 16px; overflow-x: auto; line-height: 1.55; margin: 0 0 1.2em; tab-size: 4; }
+pre code { background: none; padding: 0; font-size: 0.92em; }
+.hl { margin: 0 0 1.2em; }
+.hl pre { margin: 0; }
+/* Pygments 的 GDScript 词法不认识 @export 这类注解，会把 @ 标成错误并画红框，这里取消 */
+.hl .err { border: none !important; background: none !important; color: inherit !important; }
+table { border-collapse: collapse; width: 100%; margin: 0 0 1.4em; font-size: 0.95em; display: block; overflow-x: auto; }
+th, td { border: 1px solid var(--border); padding: 8px 12px; text-align: left; vertical-align: top; }
+th { background: var(--summary-bg); }
+tbody tr:nth-child(even) { background: var(--zebra); }
+img { max-width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--border); display: block; margin: 0 0 1.4em; }
+details { border: 1px solid var(--border); border-radius: 8px; padding: 0 16px; margin: 0 0 1.4em; }
+details > summary { cursor: pointer; font-weight: 600; padding: 10px 0; }
+details[open] > summary { border-bottom: 1px solid var(--border); margin-bottom: 12px; }
+details.toc { padding: 0 16px; }
+details.toc ul { margin: 0 0 12px; }
+hr { border: 0; border-top: 1px solid var(--border); margin: 2em 0; }
+strong { font-weight: 650; }
+kbd { border: 1px solid var(--border); border-radius: 4px; padding: 1px 6px; font-size: 0.9em; background: var(--code-bg); }
+@media (max-width: 640px) { body { font-size: 15px; } .page { padding: 16px 14px 60px; } h1 { font-size: 1.6em; } }
+
+pre { line-height: 125%; }
+td.linenos .normal { color: #666666; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: #666666; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.hl .hll { background-color: #ffffcc }
+.hl { background: #f0f0f0; }
+.hl .c { color: #60A0B0; font-style: italic } /* Comment */
+.hl .err { border: 1px solid #F00 } /* Error */
+.hl .k { color: #007020; font-weight: bold } /* Keyword */
+.hl .o { color: #666 } /* Operator */
+.hl .ch { color: #60A0B0; font-style: italic } /* Comment.Hashbang */
+.hl .cm { color: #60A0B0; font-style: italic } /* Comment.Multiline */
+.hl .cp { color: #007020 } /* Comment.Preproc */
+.hl .cpf { color: #60A0B0; font-style: italic } /* Comment.PreprocFile */
+.hl .c1 { color: #60A0B0; font-style: italic } /* Comment.Single */
+.hl .cs { color: #60A0B0; background-color: #FFF0F0 } /* Comment.Special */
+.hl .gd { color: #A00000 } /* Generic.Deleted */
+.hl .ge { font-style: italic } /* Generic.Emph */
+.hl .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.hl .gr { color: #F00 } /* Generic.Error */
+.hl .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.hl .gi { color: #00A000 } /* Generic.Inserted */
+.hl .go { color: #888 } /* Generic.Output */
+.hl .gp { color: #C65D09; font-weight: bold } /* Generic.Prompt */
+.hl .gs { font-weight: bold } /* Generic.Strong */
+.hl .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.hl .gt { color: #04D } /* Generic.Traceback */
+.hl .kc { color: #007020; font-weight: bold } /* Keyword.Constant */
+.hl .kd { color: #007020; font-weight: bold } /* Keyword.Declaration */
+.hl .kn { color: #007020; font-weight: bold } /* Keyword.Namespace */
+.hl .kp { color: #007020 } /* Keyword.Pseudo */
+.hl .kr { color: #007020; font-weight: bold } /* Keyword.Reserved */
+.hl .kt { color: #902000 } /* Keyword.Type */
+.hl .m { color: #40A070 } /* Literal.Number */
+.hl .s { color: #4070A0 } /* Literal.String */
+.hl .na { color: #4070A0 } /* Name.Attribute */
+.hl .nb { color: #007020 } /* Name.Builtin */
+.hl .nc { color: #0E84B5; font-weight: bold } /* Name.Class */
+.hl .no { color: #60ADD5 } /* Name.Constant */
+.hl .nd { color: #555; font-weight: bold } /* Name.Decorator */
+.hl .ni { color: #D55537; font-weight: bold } /* Name.Entity */
+.hl .ne { color: #007020 } /* Name.Exception */
+.hl .nf { color: #06287E } /* Name.Function */
+.hl .nl { color: #002070; font-weight: bold } /* Name.Label */
+.hl .nn { color: #0E84B5; font-weight: bold } /* Name.Namespace */
+.hl .nt { color: #062873; font-weight: bold } /* Name.Tag */
+.hl .nv { color: #BB60D5 } /* Name.Variable */
+.hl .ow { color: #007020; font-weight: bold } /* Operator.Word */
+.hl .w { color: #BBB } /* Text.Whitespace */
+.hl .mb { color: #40A070 } /* Literal.Number.Bin */
+.hl .mf { color: #40A070 } /* Literal.Number.Float */
+.hl .mh { color: #40A070 } /* Literal.Number.Hex */
+.hl .mi { color: #40A070 } /* Literal.Number.Integer */
+.hl .mo { color: #40A070 } /* Literal.Number.Oct */
+.hl .sa { color: #4070A0 } /* Literal.String.Affix */
+.hl .sb { color: #4070A0 } /* Literal.String.Backtick */
+.hl .sc { color: #4070A0 } /* Literal.String.Char */
+.hl .dl { color: #4070A0 } /* Literal.String.Delimiter */
+.hl .sd { color: #4070A0; font-style: italic } /* Literal.String.Doc */
+.hl .s2 { color: #4070A0 } /* Literal.String.Double */
+.hl .se { color: #4070A0; font-weight: bold } /* Literal.String.Escape */
+.hl .sh { color: #4070A0 } /* Literal.String.Heredoc */
+.hl .si { color: #70A0D0; font-style: italic } /* Literal.String.Interpol */
+.hl .sx { color: #C65D09 } /* Literal.String.Other */
+.hl .sr { color: #235388 } /* Literal.String.Regex */
+.hl .s1 { color: #4070A0 } /* Literal.String.Single */
+.hl .ss { color: #517918 } /* Literal.String.Symbol */
+.hl .bp { color: #007020 } /* Name.Builtin.Pseudo */
+.hl .fm { color: #06287E } /* Name.Function.Magic */
+.hl .vc { color: #BB60D5 } /* Name.Variable.Class */
+.hl .vg { color: #BB60D5 } /* Name.Variable.Global */
+.hl .vi { color: #BB60D5 } /* Name.Variable.Instance */
+.hl .vm { color: #BB60D5 } /* Name.Variable.Magic */
+.hl .il { color: #40A070 } /* Literal.Number.Integer.Long */
+@media (prefers-color-scheme: dark) {
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.hl .hll { background-color: #49483e }
+.hl { background: #272822; color: #F8F8F2 }
+.hl .c { color: #959077 } /* Comment */
+.hl .err { color: #ED007E; background-color: #1E0010 } /* Error */
+.hl .esc { color: #F8F8F2 } /* Escape */
+.hl .g { color: #F8F8F2 } /* Generic */
+.hl .k { color: #66D9EF } /* Keyword */
+.hl .l { color: #AE81FF } /* Literal */
+.hl .n { color: #F8F8F2 } /* Name */
+.hl .o { color: #FF4689 } /* Operator */
+.hl .x { color: #F8F8F2 } /* Other */
+.hl .p { color: #F8F8F2 } /* Punctuation */
+.hl .ch { color: #959077 } /* Comment.Hashbang */
+.hl .cm { color: #959077 } /* Comment.Multiline */
+.hl .cp { color: #959077 } /* Comment.Preproc */
+.hl .cpf { color: #959077 } /* Comment.PreprocFile */
+.hl .c1 { color: #959077 } /* Comment.Single */
+.hl .cs { color: #959077 } /* Comment.Special */
+.hl .gd { color: #FF4689 } /* Generic.Deleted */
+.hl .ge { color: #F8F8F2; font-style: italic } /* Generic.Emph */
+.hl .ges { color: #F8F8F2; font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.hl .gr { color: #F8F8F2 } /* Generic.Error */
+.hl .gh { color: #F8F8F2 } /* Generic.Heading */
+.hl .gi { color: #A6E22E } /* Generic.Inserted */
+.hl .go { color: #66D9EF } /* Generic.Output */
+.hl .gp { color: #FF4689; font-weight: bold } /* Generic.Prompt */
+.hl .gs { color: #F8F8F2; font-weight: bold } /* Generic.Strong */
+.hl .gu { color: #959077 } /* Generic.Subheading */
+.hl .gt { color: #F8F8F2 } /* Generic.Traceback */
+.hl .kc { color: #66D9EF } /* Keyword.Constant */
+.hl .kd { color: #66D9EF } /* Keyword.Declaration */
+.hl .kn { color: #FF4689 } /* Keyword.Namespace */
+.hl .kp { color: #66D9EF } /* Keyword.Pseudo */
+.hl .kr { color: #66D9EF } /* Keyword.Reserved */
+.hl .kt { color: #66D9EF } /* Keyword.Type */
+.hl .ld { color: #E6DB74 } /* Literal.Date */
+.hl .m { color: #AE81FF } /* Literal.Number */
+.hl .s { color: #E6DB74 } /* Literal.String */
+.hl .na { color: #A6E22E } /* Name.Attribute */
+.hl .nb { color: #F8F8F2 } /* Name.Builtin */
+.hl .nc { color: #A6E22E } /* Name.Class */
+.hl .no { color: #66D9EF } /* Name.Constant */
+.hl .nd { color: #A6E22E } /* Name.Decorator */
+.hl .ni { color: #F8F8F2 } /* Name.Entity */
+.hl .ne { color: #A6E22E } /* Name.Exception */
+.hl .nf { color: #A6E22E } /* Name.Function */
+.hl .nl { color: #F8F8F2 } /* Name.Label */
+.hl .nn { color: #F8F8F2 } /* Name.Namespace */
+.hl .nx { color: #A6E22E } /* Name.Other */
+.hl .py { color: #F8F8F2 } /* Name.Property */
+.hl .nt { color: #FF4689 } /* Name.Tag */
+.hl .nv { color: #F8F8F2 } /* Name.Variable */
+.hl .ow { color: #FF4689 } /* Operator.Word */
+.hl .pm { color: #F8F8F2 } /* Punctuation.Marker */
+.hl .w { color: #F8F8F2 } /* Text.Whitespace */
+.hl .mb { color: #AE81FF } /* Literal.Number.Bin */
+.hl .mf { color: #AE81FF } /* Literal.Number.Float */
+.hl .mh { color: #AE81FF } /* Literal.Number.Hex */
+.hl .mi { color: #AE81FF } /* Literal.Number.Integer */
+.hl .mo { color: #AE81FF } /* Literal.Number.Oct */
+.hl .sa { color: #E6DB74 } /* Literal.String.Affix */
+.hl .sb { color: #E6DB74 } /* Literal.String.Backtick */
+.hl .sc { color: #E6DB74 } /* Literal.String.Char */
+.hl .dl { color: #E6DB74 } /* Literal.String.Delimiter */
+.hl .sd { color: #E6DB74 } /* Literal.String.Doc */
+.hl .s2 { color: #E6DB74 } /* Literal.String.Double */
+.hl .se { color: #AE81FF } /* Literal.String.Escape */
+.hl .sh { color: #E6DB74 } /* Literal.String.Heredoc */
+.hl .si { color: #E6DB74 } /* Literal.String.Interpol */
+.hl .sx { color: #E6DB74 } /* Literal.String.Other */
+.hl .sr { color: #E6DB74 } /* Literal.String.Regex */
+.hl .s1 { color: #E6DB74 } /* Literal.String.Single */
+.hl .ss { color: #E6DB74 } /* Literal.String.Symbol */
+.hl .bp { color: #F8F8F2 } /* Name.Builtin.Pseudo */
+.hl .fm { color: #A6E22E } /* Name.Function.Magic */
+.hl .vc { color: #F8F8F2 } /* Name.Variable.Class */
+.hl .vg { color: #F8F8F2 } /* Name.Variable.Global */
+.hl .vi { color: #F8F8F2 } /* Name.Variable.Instance */
+.hl .vm { color: #F8F8F2 } /* Name.Variable.Magic */
+.hl .il { color: #AE81FF } /* Literal.Number.Integer.Long */
+}
+</style>
+</head>
+<body>
+<div class="page">
+<nav class="top"><a href="../../README.html">课程总览</a> · <a href="../../docs/concepts.html">概念速查</a> · <span>本页由 tools/build_html.py 从同目录的 README.md 生成</span></nav>
+<h1 id="04">第 04 课：阶段小项目「打地鼠」</h1>
+<details class="toc"><summary>目录</summary><div class="toc">
+<ul>
+<li><a href="#_1">本课目标</a></li>
+<li><a href="#_2">最终效果</a></li>
+<li><a href="#_3">核心概念</a><ul>
+<li><a href="#1-9">1. 独立场景：9 个一样的东西只做一次</a></li>
+<li><a href="#2-main">2. 谁管什么：地鼠管自己，Main 管全局</a></li>
+<li><a href="#3">3. 随机</a></li>
+<li><a href="#4-enum-match">4. 状态：enum 和 match</a></li>
+<li><a href="#5-gridcontainer">5. GridContainer：第一个容器</a></li>
+<li><a href="#6">6. 几个小知识点</a></li>
+<li><a href="#7">7. 开始和结束界面为什么重要</a></li>
+</ul>
+</li>
+<li><a href="#_4">动手操作：在编辑器里从零搭建</a><ul>
+<li><a href="#1">第 1 步：新建工程</a></li>
+<li><a href="#2">第 2 步：搭地鼠场景</a></li>
+<li><a href="#3_1">第 3 步：搭主场景</a></li>
+<li><a href="#4-9">第 4 步：实例化 9 个地鼠</a></li>
+<li><a href="#5">第 5 步：配置输入映射</a></li>
+<li><a href="#6-main">第 6 步：给 Main 挂脚本</a></li>
+<li><a href="#7_1">第 7 步：运行测试</a></li>
+<li><a href="#8">第 8 步：调手感</a></li>
+</ul>
+</li>
+<li><a href="#_5">代码逐行讲解</a><ul>
+<li><a href="#molegd">mole.gd</a></li>
+<li><a href="#maingd">main.gd</a></li>
+<li><a href="#_6">场景文件里的实例</a></li>
+</ul>
+</li>
+<li><a href="#_7">练习题</a></li>
+<li><a href="#_8">常见错误与排查</a></li>
+<li><a href="#_9">下一课预告</a></li>
+</ul>
+</div>
+</details>
+
+<blockquote>
+<p>阶段 0 · 入门 ｜ 预计用时 90 分钟 ｜ 前置条件：第 01 到 03 课</p>
+</blockquote>
+<h2 id="_1">本课目标</h2>
+<p>学完这一课，你能：</p>
+<ul>
+<li>把一个会重复出现的东西做成<strong>独立场景</strong>，在另一个场景里实例化多份，改一处全部生效</li>
+<li>让多个实例通过<strong>带参数的信号</strong>向上通知，由父节点统一处理</li>
+<li>用 <code>randi_range()</code>、<code>randf()</code> 和 <code>pick_random()</code> 做随机，并避开"随机到不该选的东西"</li>
+<li>用 <code>enum</code> 和 <code>match</code> 管理「准备 / 进行中 / 结束」三个状态，把界面切换集中到一个函数里</li>
+<li>认识第一个容器节点 <code>GridContainer</code>，知道"容器排版比 <code>_ready</code> 晚"意味着什么</li>
+<li>把前三课的节点、信号、输入、Timer、Tween 全部用上，做出第一个能拿给朋友玩的小游戏</li>
+</ul>
+<h2 id="_2">最终效果</h2>
+<p>3×3 共 9 个洞。点「开始」或按空格后，每 0.8 秒随机一个空洞冒出地鼠，1.2 秒内点中得 1 分，否则它自己缩回去，算漏掉。30 秒后显示「时间到！得分 N，漏掉 M 只」和「再来一局」。地鼠冒头会弹一下，打中闪白缩回，逃跑缩一下。</p>
+<p><img alt="第 04 课运行效果" src="../../docs/images/04_preview.png" /></p>
+<h2 id="_3">核心概念</h2>
+<h3 id="1-9">1. 独立场景：9 个一样的东西只做一次</h3>
+<p>9 个洞长得一样、行为一样。如果在主场景里复制 9 个 Button 再各挂一遍脚本，以后想改地鼠的颜色、停留时间、动画，就要改 9 遍。Godot 的做法：把地鼠做成一个独立场景 <code>mole.tscn</code>（根节点 Button + 一个 Timer + 脚本），然后在主场景里<strong>实例化</strong>它 9 次。实例和原场景是"链接"关系：改 <code>mole.tscn</code>，9 个实例一起变。</p>
+<p>在 <code>.tscn</code> 文件里，一个实例只占一行：</p>
+<div class="hl"><pre><span></span><code>[node name=&quot;Mole1&quot; parent=&quot;Holes&quot; instance=ExtResource(&quot;2_mole&quot;)]
+</code></pre></div>
+
+<p>它不记录按钮的大小、Timer 的时长、脚本，这些都在 <code>mole.tscn</code> 里。只有当你在主场景里单独改了某个实例的某个属性（检查器里会出现一个还原箭头），那个属性才会写进这一行下面，覆盖原场景的值。</p>
+<p>这是 Godot 最核心的复用机制。以后玩家、敌人、子弹、道具、UI 面板全都是独立场景。本课在编辑器里手动实例化，第 05 课开始会在代码里用 <code>instantiate()</code> 动态生成。</p>
+<h3 id="2-main">2. 谁管什么：地鼠管自己，Main 管全局</h3>
+<p><code>mole.gd</code> 只知道三件事：我现在是洞还是地鼠、什么时候该自己缩回去、冒头和被打时怎么动。它不知道分数、不知道回合、不知道其他 8 个洞的存在。<code>main.gd</code> 管回合开始结束、每隔多久让谁冒头、记分、切界面。</p>
+<p>两边靠信号连起来，还是第 02 课的"向下调用、向上发信号"：Main 调 <code>mole.pop_up()</code> 和 <code>mole.go_down()</code>；地鼠发 <code>whacked</code> 和 <code>escaped</code>。信号把自己传出去 <code>signal whacked(mole: Mole)</code>，9 个实例连到 Main 的同一个函数，Main 想知道是哪只时直接用参数。</p>
+<p>这样分的好处：地鼠场景可以单独打开、单独运行测试；换成别的玩法（打气球、切水果），Main 几乎不用改。</p>
+<h3 id="3">3. 随机</h3>
+<table>
+<thead>
+<tr>
+<th>写法</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>randi_range(1, 6)</code></td>
+<td>1 到 6 的整数，两头都包含</td>
+</tr>
+<tr>
+<td><code>randf_range(0.5, 2.0)</code></td>
+<td>0.5 到 2.0 的小数</td>
+</tr>
+<tr>
+<td><code>randf()</code></td>
+<td>0 到 1 的小数，常用来做概率：<code>randf() &lt; 0.15</code> 就是 15%</td>
+</tr>
+<tr>
+<td><code>数组.pick_random()</code></td>
+<td>从数组里随机挑一个</td>
+</tr>
+</tbody>
+</table>
+<p>Godot 4 启动时自动换随机种子，不用再写 <code>randomize()</code>。想让每次运行都一样（复现 bug）就在开头写 <code>seed(12345)</code>。</p>
+<p>本课的随机有个讲究：<strong>先过滤，再随机</strong>。先把所有"空洞"收进一个新数组，再从里面 <code>pick_random()</code>。不要随机挑一个洞、发现它有地鼠就再挑：洞都满的时候会无限循环。先过滤，空了就跳过这一轮，永远不会卡死。</p>
+<h3 id="4-enum-match">4. 状态：enum 和 match</h3>
+<p>游戏有三个阶段：还没开始、进行中、已结束。用 <code>enum State { READY, PLAYING, OVER }</code> 定义，<code>var state: State</code> 记录。为什么不用 <code>is_playing</code>、<code>is_over</code> 两个布尔？两个布尔有四种组合，其中"又在玩又结束了"是不该存在的；enum 保证同一时刻只有一个值。</p>
+<div class="hl"><pre><span></span><code><span class="k">match</span><span class="w"> </span><span class="n">state</span><span class="p">:</span>
+<span class="w">    </span><span class="n">State</span><span class="o">.</span><span class="n">READY</span><span class="p">:</span>
+<span class="w">        </span><span class="n">start_button</span><span class="o">.</span><span class="n">text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;开始 (空格)&quot;</span>
+<span class="w">    </span><span class="n">State</span><span class="o">.</span><span class="n">PLAYING</span><span class="p">:</span>
+<span class="w">        </span><span class="n">start_button</span><span class="o">.</span><span class="n">visible</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">false</span>
+</code></pre></div>
+
+<p><code>match</code> 是 GDScript 的多分支判断，比一串 <code>if elif</code> 清楚。本课把所有"界面长什么样"的改动都放进 <code>_set_state()</code>，切状态时调一次，就不会出现"忘了把按钮藏起来"这种漏。这是阶段 2 要学的状态机的雏形。</p>
+<h3 id="5-gridcontainer">5. GridContainer：第一个容器</h3>
+<p><code>Holes</code> 是一个 <code>GridContainer</code>，9 个地鼠是它的子节点。容器的工作是<strong>替子节点决定位置和大小</strong>：你只告诉它 3 列、间距 16，它自动排成 3×3。所以在容器里<strong>不要手动改子节点的 <code>position</code></strong>，改了下一帧就被排回去。子节点想要多大，用 <code>custom_minimum_size</code> 告诉容器。</p>
+<p>一个重要的时间点：容器排版发生在 <code>_ready</code> <strong>之后</strong>。所以 <code>mole.gd</code> 不能像第 03 课那样只在 <code>_ready</code> 里读一次 <code>size</code> 来设 <code>pivot_offset</code>，那时 <code>size</code> 还是 0。办法是连接 Control 的 <code>resized</code> 信号，每次大小变了就重设缩放中心。</p>
+<p>阶段 2 会系统学各种容器（VBox、HBox、Margin、Center）和 Theme。现在只用 GridContainer 这一个。</p>
+<h3 id="6">6. 几个小知识点</h3>
+<ul>
+<li><strong><code>Array[Mole]</code></strong> 类型化数组，只能装 Mole。编辑器补全更准，放错东西立刻报错。<code>for mole: Mole in 数组</code> 给循环变量也标类型。</li>
+<li><strong><code>action_mode</code></strong> Button 默认松开鼠标才算点击。打地鼠要手感，把它改成 Button Press，按下就算。</li>
+<li><strong>样式覆盖</strong> 默认按钮是深灰色，<code>modulate</code> 只能把它变得更暗，染不出橙色。本课在代码里给按钮换一块白色圆角底（<code>StyleBoxFlat</code>），<code>modulate</code> 才能染出任何颜色。</li>
+<li><strong><code>"%d，%d" % [a, b]</code></strong> 格式化多个值时把它们放进数组。</li>
+<li><strong><code>maxi(a, b)</code> / <code>maxf(a, b)</code></strong> 整数版和浮点版的"取大"，练习里会用。</li>
+</ul>
+<h3 id="7">7. 开始和结束界面为什么重要</h3>
+<p>一打开就开始计时，玩家还没反应过来就输了；结束了没有结果和「再来一局」，玩家不知道自己玩得怎么样，也懒得再玩一次。「准备 → 玩 → 结算 → 再来」是所有游戏的基本循环。本课第一次把这个循环完整做出来，以后每个项目都有它。</p>
+<h2 id="_4">动手操作：在编辑器里从零搭建</h2>
+<p>打开本课工程对照：</p>
+<div class="hl"><pre><span></span><code><span class="s2">&quot;/e/Tools/Godot_v4.7.2-stable_win64/Godot_v4.7.2-stable_win64.exe&quot;</span><span class="w"> </span>--editor<span class="w"> </span>--path<span class="w"> </span>lessons/04_whack_a_mole
+</code></pre></div>
+
+<h3 id="1">第 1 步：新建工程</h3>
+<p>项目管理器里「创建」，项目名 <code>my_whack_a_mole</code>，渲染器选「兼容」。</p>
+<h3 id="2">第 2 步：搭地鼠场景</h3>
+<ol>
+<li>「场景 → 新建场景」，「场景」面板点「其他节点」，搜 <code>Button</code>，创建，根节点改名 <code>Mole</code>。</li>
+<li>检查器里改：Layout → Custom Minimum Size <code>160 × 110</code>；Focus → Mode <code>None</code>；Disabled 勾上；Action Mode 选 <code>Button Press</code>；Theme Overrides → Font Sizes → Font Size <code>28</code>。</li>
+<li>选中 <code>Mole</code>，Ctrl+A 添加子节点 <code>Timer</code>，改名 <code>UpTimer</code>，Wait Time <code>1.2</code>，One Shot 勾上。</li>
+<li>Ctrl+S 保存为 <code>res://scenes/mole.tscn</code>。</li>
+<li>选中 <code>Mole</code>，「附加脚本」，路径 <code>res://scripts/mole.gd</code>，粘入「代码逐行讲解」里的 <code>mole.gd</code> 全文。</li>
+</ol>
+<p>F6 单独运行这个场景：一块棕色圆角，这是洞的状态，因为 <code>_ready</code> 里调了 <code>go_down()</code>。</p>
+<h3 id="3_1">第 3 步：搭主场景</h3>
+<p>「场景 → 新建场景」，「2D 场景」，根节点改名 <code>Main</code>。按下表添加子节点：</p>
+<table>
+<thead>
+<tr>
+<th>节点名</th>
+<th>类型</th>
+<th>检查器里要改的属性</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SpawnTimer</code></td>
+<td><code>Timer</code></td>
+<td>Wait Time <code>0.8</code>；One Shot <strong>不勾</strong>；Autostart 不勾</td>
+</tr>
+<tr>
+<td><code>RoundTimer</code></td>
+<td><code>Timer</code></td>
+<td>Wait Time <code>30</code>；One Shot 勾上；Autostart 不勾</td>
+</tr>
+<tr>
+<td><code>TitleLabel</code></td>
+<td><code>Label</code></td>
+<td>Text <code>打地鼠</code>；Font Size <code>44</code>；Horizontal Alignment <code>Center</code></td>
+</tr>
+<tr>
+<td><code>ScoreLabel</code></td>
+<td><code>Label</code></td>
+<td>Text <code>得分：0</code>；Font Size <code>28</code></td>
+</tr>
+<tr>
+<td><code>TimeLabel</code></td>
+<td><code>Label</code></td>
+<td>Text <code>剩余 30.0 秒</code>；Font Size <code>28</code>；Horizontal Alignment <code>Right</code></td>
+</tr>
+<tr>
+<td><code>Holes</code></td>
+<td><code>GridContainer</code></td>
+<td>Columns <code>3</code>；Theme Overrides → Constants → H Separation <code>16</code>、V Separation <code>16</code></td>
+</tr>
+<tr>
+<td><code>MessageLabel</code></td>
+<td><code>Label</code></td>
+<td>Text <code>地鼠冒出来就点它。点「开始」或按空格</code>；Font Size <code>26</code>；Horizontal Alignment <code>Center</code></td>
+</tr>
+<tr>
+<td><code>StartButton</code></td>
+<td><code>Button</code></td>
+<td>Text <code>开始 (空格)</code>；Font Size <code>26</code>；Focus Mode <code>None</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>SpawnTimer</code> 不勾 One Shot，所以它会每 0.8 秒响一次，一直响到被 <code>stop()</code>。位置在 Layout → Transform 里改，参考值：TitleLabel (0, 16) 宽 1152；ScoreLabel (24, 84) 宽 300；TimeLabel (828, 84) 宽 300；Holes (320, 140) 大小 512 × 362；MessageLabel (0, 516) 宽 1152；StartButton (456, 566) 大小 240 × 56。</p>
+<p>Ctrl+S 保存为 <code>res://scenes/main.tscn</code>。</p>
+<h3 id="4-9">第 4 步：实例化 9 个地鼠</h3>
+<ol>
+<li>选中 <code>Holes</code>。</li>
+<li>点「场景」面板顶部的链条图标「实例化子场景」（快捷键 Ctrl+Shift+A），选 <code>mole.tscn</code>。<code>Holes</code> 下面出现一个 <code>Mole</code>。</li>
+<li>选中这个 <code>Mole</code>，Ctrl+D 复制，重复 8 次，得到 <code>Mole2</code> 到 <code>Mole9</code>（第一个可以改名 <code>Mole1</code>，不改也行）。</li>
+<li>看 2D 视图：GridContainer 已经把它们排成 3×3，你一个位置都没填。</li>
+</ol>
+<p>实例节点名字右边有一个小图标，点它直接打开 <code>mole.tscn</code>。试试改 <code>UpTimer</code> 的时长保存，回到主场景，9 个一起变。</p>
+<h3 id="5">第 5 步：配置输入映射</h3>
+<p>「项目 → 项目设置 → 输入映射」，添加 <code>start</code>，绑定空格。</p>
+<h3 id="6-main">第 6 步：给 Main 挂脚本</h3>
+<p>选中 <code>Main</code>，「附加脚本」，路径 <code>res://scripts/main.gd</code>，粘入全文。</p>
+<h3 id="7_1">第 7 步：运行测试</h3>
+<p>F5，第一次选主场景 <code>main.tscn</code>。依次试：</p>
+<ul>
+<li>开局 9 个棕色洞，没有地鼠；时间显示 30.0，有「开始」按钮。</li>
+<li>点「开始」或按空格：按钮消失，时间开始走，每 0.8 秒随机冒一只橙色地鼠，冒头时弹一下。</li>
+<li>点中地鼠：闪白缩回，得分 +1。点空洞：没反应。</li>
+<li>不管它：1.2 秒后自己缩回去。</li>
+<li>30 秒到：所有地鼠缩回，显示「时间到！得分 N，漏掉 M 只」和「再来一局」。</li>
+<li>点「再来一局」或按空格：归零重开。进行中按空格没反应。</li>
+</ul>
+<h3 id="8">第 8 步：调手感</h3>
+<p>现在你有了一个能玩的游戏，花 10 分钟当设计师：</p>
+<ul>
+<li><code>mole.tscn</code> 里 <code>UpTimer</code> 改 0.8 秒，9 个洞全变难。</li>
+<li><code>main.tscn</code> 里 <code>SpawnTimer</code> 改 0.4 秒，地鼠多得打不过来。</li>
+<li><code>_play_pop()</code> 里把 <code>TRANS_BACK</code> 换成 <code>TRANS_ELASTIC</code>，看看哪个更像"冒出来"。</li>
+</ul>
+<p>每改一个就 F5 玩一局。手感是调出来的，不是算出来的。</p>
+<h2 id="_5">代码逐行讲解</h2>
+<h3 id="molegd">mole.gd</h3>
+<p>完整代码在 <a href="scripts/mole.gd">scripts/mole.gd</a>：</p>
+<div class="hl"><pre><span></span><code><span class="k">class_name</span><span class="w"> </span><span class="n">Mole</span>
+<span class="k">extends</span><span class="w"> </span><span class="n">Button</span>
+
+<span class="k">signal</span><span class="w"> </span><span class="n">whacked</span><span class="p">(</span><span class="n">mole</span><span class="p">:</span><span class="w"> </span><span class="n">Mole</span><span class="p">)</span>
+<span class="k">signal</span><span class="w"> </span><span class="n">escaped</span><span class="p">(</span><span class="n">mole</span><span class="p">:</span><span class="w"> </span><span class="n">Mole</span><span class="p">)</span>
+
+<span class="k">const</span><span class="w"> </span><span class="n">HOLE_COLOR</span><span class="p">:</span><span class="w"> </span><span class="nb nb-Type">Color</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb nb-Type">Color</span><span class="p">(</span><span class="mf">0.45</span><span class="p">,</span><span class="w"> </span><span class="mf">0.33</span><span class="p">,</span><span class="w"> </span><span class="mf">0.22</span><span class="p">)</span>
+<span class="k">const</span><span class="w"> </span><span class="n">MOLE_COLOR</span><span class="p">:</span><span class="w"> </span><span class="nb nb-Type">Color</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb nb-Type">Color</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.78</span><span class="p">,</span><span class="w"> </span><span class="mf">0.35</span><span class="p">)</span>
+
+<span class="k">var</span><span class="w"> </span><span class="n">is_up</span><span class="p">:</span><span class="w"> </span><span class="nb nb-Type">bool</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">false</span>
+<span class="k">var</span><span class="w"> </span><span class="n">anim_tween</span><span class="p">:</span><span class="w"> </span><span class="n">Tween</span>
+
+<span class="err">@</span><span class="k">onready</span><span class="w"> </span><span class="k">var</span><span class="w"> </span><span class="n">up_timer</span><span class="p">:</span><span class="w"> </span><span class="n">Timer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">$</span><span class="n">UpTimer</span>
+
+
+<span class="k">func</span><span class="w"> </span><span class="n">_ready</span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nb nb-Type">void</span><span class="p">:</span>
+<span class="w">    </span><span class="n">pressed</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">_on_pressed</span><span class="p">)</span>
+<span class="w">    </span><span class="n">up_timer</span><span class="o">.</span><span class="n">timeout</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">_on_up_timer_timeout</span><span class="p">)</span>
+<span class="w">    </span><span class="n">resized</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">_on_resized</span><span class="p">)</span>
+<span class="w">    </span><span class="n">_on_resized</span><span class="p">()</span>
+<span class="w">    </span><span class="n">_setup_style</span><span class="p">()</span>
+<span class="w">    </span><span class="n">go_down</span><span class="p">()</span>
+
+
+<span class="k">func</span><span class="w"> </span><span class="n">pop_up</span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nb nb-Type">void</span><span class="p">:</span>
+<span class="w">    </span><span class="n">is_up</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">true</span>
+<span class="w">    </span><span class="n">disabled</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">false</span>
+<span class="w">    </span><span class="n">text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;地鼠&quot;</span>
+<span class="w">    </span><span class="n">modulate</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">MOLE_COLOR</span>
+<span class="w">    </span><span class="n">up_timer</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
+<span class="w">    </span><span class="n">_play_pop</span><span class="p">()</span>
+
+
+<span class="k">func</span><span class="w"> </span><span class="n">go_down</span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nb nb-Type">void</span><span class="p">:</span>
+<span class="w">    </span><span class="n">is_up</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">false</span>
+<span class="w">    </span><span class="n">disabled</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">true</span>
+<span class="w">    </span><span class="n">text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;&quot;</span>
+<span class="w">    </span><span class="n">modulate</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">HOLE_COLOR</span>
+<span class="w">    </span><span class="n">up_timer</span><span class="o">.</span><span class="n">stop</span><span class="p">()</span>
+
+
+<span class="k">func</span><span class="w"> </span><span class="n">_on_pressed</span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nb nb-Type">void</span><span class="p">:</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="ow">not</span><span class="w"> </span><span class="n">is_up</span><span class="p">:</span>
+<span class="w">        </span><span class="k">return</span>
+<span class="w">    </span><span class="n">go_down</span><span class="p">()</span>
+<span class="w">    </span><span class="n">_play_hit</span><span class="p">()</span>
+<span class="w">    </span><span class="n">whacked</span><span class="o">.</span><span class="n">emit</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
+
+
+<span class="k">func</span><span class="w"> </span><span class="n">_on_up_timer_timeout</span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nb nb-Type">void</span><span class="p">:</span>
+<span class="w">    </span><span class="n">go_down</span><span class="p">()</span>
+<span class="w">    </span><span class="n">_play_escape</span><span class="p">()</span>
+<span class="w">    </span><span class="n">escaped</span><span class="o">.</span><span class="n">emit</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
+
+
+<span class="k">func</span><span class="w"> </span><span class="n">_on_resized</span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nb nb-Type">void</span><span class="p">:</span>
+<span class="w">    </span><span class="n">pivot_offset</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">size</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">2.0</span>
+
+
+<span class="k">func</span><span class="w"> </span><span class="n">_setup_style</span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nb nb-Type">void</span><span class="p">:</span>
+<span class="w">    </span><span class="k">var</span><span class="w"> </span><span class="n">style</span><span class="p">:</span><span class="w"> </span><span class="n">StyleBoxFlat</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">StyleBoxFlat</span><span class="o">.</span><span class="n">new</span><span class="p">()</span>
+<span class="w">    </span><span class="n">style</span><span class="o">.</span><span class="n">bg_color</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb nb-Type">Color</span><span class="o">.</span><span class="n">WHITE</span>
+<span class="w">    </span><span class="n">style</span><span class="o">.</span><span class="n">set_corner_radius_all</span><span class="p">(</span><span class="mi">12</span><span class="p">)</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">style_name</span><span class="p">:</span><span class="w"> </span><span class="nb nb-Type">String</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;normal&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;hover&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;pressed&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;disabled&quot;</span><span class="p">]:</span>
+<span class="w">        </span><span class="n">add_theme_stylebox_override</span><span class="p">(</span><span class="n">style_name</span><span class="p">,</span><span class="w"> </span><span class="n">style</span><span class="p">)</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">color_name</span><span class="p">:</span><span class="w"> </span><span class="nb nb-Type">String</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;font_color&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;font_hover_color&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;font_pressed_color&quot;</span><span class="p">]:</span>
+<span class="w">        </span><span class="n">add_theme_color_override</span><span class="p">(</span><span class="n">color_name</span><span class="p">,</span><span class="w"> </span><span class="nb nb-Type">Color</span><span class="p">(</span><span class="mf">0.3</span><span class="p">,</span><span class="w"> </span><span class="mf">0.15</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">))</span>
+
+
+<span class="k">func</span><span class="w"> </span><span class="n">_new_anim</span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">Tween</span><span class="p">:</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">anim_tween</span><span class="w"> </span><span class="ow">and</span><span class="w"> </span><span class="n">anim_tween</span><span class="o">.</span><span class="n">is_valid</span><span class="p">():</span>
+<span class="w">        </span><span class="n">anim_tween</span><span class="o">.</span><span class="n">kill</span><span class="p">()</span>
+<span class="w">    </span><span class="n">anim_tween</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">create_tween</span><span class="p">()</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">anim_tween</span>
+
+
+<span class="k">func</span><span class="w"> </span><span class="n">_play_pop</span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nb nb-Type">void</span><span class="p">:</span>
+<span class="w">    </span><span class="k">var</span><span class="w"> </span><span class="n">tween</span><span class="p">:</span><span class="w"> </span><span class="n">Tween</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">_new_anim</span><span class="p">()</span>
+<span class="w">    </span><span class="n">tween</span><span class="o">.</span><span class="n">tween_property</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;scale&quot;</span><span class="p">,</span><span class="w"> </span><span class="nb nb-Type">Vector2</span><span class="o">.</span><span class="n">ONE</span><span class="p">,</span><span class="w"> </span><span class="mf">0.2</span><span class="p">)</span><span class="w"> </span>\
+<span class="w">        </span><span class="o">.</span><span class="n">from</span><span class="p">(</span><span class="nb nb-Type">Vector2</span><span class="p">(</span><span class="mf">0.6</span><span class="p">,</span><span class="w"> </span><span class="mf">0.6</span><span class="p">))</span><span class="o">.</span><span class="n">set_trans</span><span class="p">(</span><span class="n">Tween</span><span class="o">.</span><span class="n">TRANS_BACK</span><span class="p">)</span><span class="o">.</span><span class="n">set_ease</span><span class="p">(</span><span class="n">Tween</span><span class="o">.</span><span class="n">EASE_OUT</span><span class="p">)</span>
+
+
+<span class="k">func</span><span class="w"> </span><span class="n">_play_hit</span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nb nb-Type">void</span><span class="p">:</span>
+<span class="w">    </span><span class="k">var</span><span class="w"> </span><span class="n">tween</span><span class="p">:</span><span class="w"> </span><span class="n">Tween</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">_new_anim</span><span class="p">()</span>
+<span class="w">    </span><span class="n">tween</span><span class="o">.</span><span class="n">set_parallel</span><span class="p">(</span><span class="bp">true</span><span class="p">)</span>
+<span class="w">    </span><span class="n">tween</span><span class="o">.</span><span class="n">tween_property</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;modulate&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">HOLE_COLOR</span><span class="p">,</span><span class="w"> </span><span class="mf">0.25</span><span class="p">)</span><span class="o">.</span><span class="n">from</span><span class="p">(</span><span class="nb nb-Type">Color</span><span class="o">.</span><span class="n">WHITE</span><span class="p">)</span>
+<span class="w">    </span><span class="n">tween</span><span class="o">.</span><span class="n">tween_property</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;scale&quot;</span><span class="p">,</span><span class="w"> </span><span class="nb nb-Type">Vector2</span><span class="o">.</span><span class="n">ONE</span><span class="p">,</span><span class="w"> </span><span class="mf">0.25</span><span class="p">)</span><span class="o">.</span><span class="n">from</span><span class="p">(</span><span class="nb nb-Type">Vector2</span><span class="p">(</span><span class="mf">1.3</span><span class="p">,</span><span class="w"> </span><span class="mf">1.3</span><span class="p">))</span>
+
+
+<span class="k">func</span><span class="w"> </span><span class="n">_play_escape</span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nb nb-Type">void</span><span class="p">:</span>
+<span class="w">    </span><span class="k">var</span><span class="w"> </span><span class="n">tween</span><span class="p">:</span><span class="w"> </span><span class="n">Tween</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">_new_anim</span><span class="p">()</span>
+<span class="w">    </span><span class="n">tween</span><span class="o">.</span><span class="n">tween_property</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;scale&quot;</span><span class="p">,</span><span class="w"> </span><span class="nb nb-Type">Vector2</span><span class="p">(</span><span class="mf">0.8</span><span class="p">,</span><span class="w"> </span><span class="mf">0.8</span><span class="p">),</span><span class="w"> </span><span class="mf">0.08</span><span class="p">)</span>
+<span class="w">    </span><span class="n">tween</span><span class="o">.</span><span class="n">tween_property</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;scale&quot;</span><span class="p">,</span><span class="w"> </span><span class="nb nb-Type">Vector2</span><span class="o">.</span><span class="n">ONE</span><span class="p">,</span><span class="w"> </span><span class="mf">0.12</span><span class="p">)</span>
+</code></pre></div>
+
+<p><strong><code>class_name Mole</code> / <code>extends Button</code></strong> 地鼠本身就是一个按钮，点击、禁用、样式都是现成的。注册成全局类 <code>Mole</code> 之后，Main 才能写 <code>Array[Mole]</code> 和 <code>mole: Mole</code>。</p>
+<p><strong><code>signal whacked(mole: Mole)</code></strong> 两个信号都把自己传出去。9 个实例连到 Main 的同一个函数，Main 靠参数区分是哪只。</p>
+<p><strong><code>var is_up</code></strong> 给 Main 挑洞时过滤用。<code>disabled</code> 也能表示这个状态，但读一个专门的布尔比"反过来理解 disabled"清楚。</p>
+<p><strong><code>pressed.connect(_on_pressed)</code></strong> 连接自己的信号，不用 <code>$</code> 也不用前缀。</p>
+<p><strong><code>resized.connect(_on_resized)</code> 加 <code>_on_resized()</code></strong> 先手动调一次，再连信号。容器排版时 <code>size</code> 变了会再调一次，缩放中心就跟上了。</p>
+<p><strong><code>pop_up()</code> / <code>go_down()</code></strong> 状态的全部改动集中在这两个函数里：文字、颜色、能不能点、计时器。不会出现"文字变了颜色没变"。<code>disabled</code> 同时控制外观和能不能点，一个属性两件事。</p>
+<p><strong><code>if not is_up: return</code></strong> disabled 的按钮本来就收不到点击，这一句是保险。防御性的一行换来"状态乱了也不会多记分"。</p>
+<p><strong><code>_setup_style()</code></strong> 新建一个 <code>StyleBoxFlat</code>，白底、圆角 12，覆盖按钮四个状态的样式；文字颜色换成深棕。<code>add_theme_stylebox_override</code> 和第 02 课的 <code>add_theme_color_override</code> 是一家。</p>
+<p><strong><code>_new_anim()</code></strong> 第 03 课的防叠加包成了一个函数，三段动画共用。<code>_play_hit()</code> 里 <code>go_down()</code> 已经把 <code>modulate</code> 设成了棕色，所以要 <code>.from(Color.WHITE)</code> 指定从白色开始。</p>
+<h3 id="maingd">main.gd</h3>
+<p>完整代码在 <a href="scripts/main.gd">scripts/main.gd</a>，关键段落：</p>
+<div class="hl"><pre><span></span><code><span class="k">enum</span><span class="w"> </span><span class="n">State</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">READY</span><span class="p">,</span><span class="w"> </span><span class="n">PLAYING</span><span class="p">,</span><span class="w"> </span><span class="n">OVER</span><span class="w"> </span><span class="p">}</span>
+
+<span class="k">var</span><span class="w"> </span><span class="n">state</span><span class="p">:</span><span class="w"> </span><span class="n">State</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">State</span><span class="o">.</span><span class="n">READY</span>
+<span class="k">var</span><span class="w"> </span><span class="n">moles</span><span class="p">:</span><span class="w"> </span><span class="nb nb-Type">Array</span><span class="p">[</span><span class="n">Mole</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[]</span>
+</code></pre></div>
+
+<p>三个状态，一个类型化数组。<code>moles</code> 在 <code>_ready</code> 里填。</p>
+<div class="hl"><pre><span></span><code><span class="k">for</span><span class="w"> </span><span class="n">mole</span><span class="p">:</span><span class="w"> </span><span class="n">Mole</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="n">holes</span><span class="o">.</span><span class="n">get_children</span><span class="p">():</span>
+<span class="w">    </span><span class="n">moles</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">mole</span><span class="p">)</span>
+<span class="w">    </span><span class="n">mole</span><span class="o">.</span><span class="n">whacked</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">_on_mole_whacked</span><span class="p">)</span>
+<span class="w">    </span><span class="n">mole</span><span class="o">.</span><span class="n">escaped</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">_on_mole_escaped</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Main 不需要知道有几个洞。<code>get_children()</code> 拿到 <code>Holes</code> 的所有子节点，逐个收进数组、连信号。以后加到 16 个洞，这段代码一个字不改。</p>
+<div class="hl"><pre><span></span><code><span class="k">var</span><span class="w"> </span><span class="n">score</span><span class="p">:</span><span class="w"> </span><span class="nb nb-Type">int</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">:</span>
+<span class="w">    </span><span class="n">set</span><span class="p">(</span><span class="n">value</span><span class="p">):</span>
+<span class="w">        </span><span class="n">score</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">value</span>
+<span class="w">        </span><span class="n">score_label</span><span class="o">.</span><span class="n">text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;得分：</span><span class="si">%d</span><span class="s2">&quot;</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="n">score</span>
+</code></pre></div>
+
+<p>第 02 课 Counter 的套路：赋值自动刷新显示。这次 Main 自己存分数，没有单独的 Counter，因为这个游戏的数据只有两个数，拆出去反而绕。什么时候该拆，看第 02 课的"数据和显示分离"：数据多了、或者有别的节点也要用它，就拆。</p>
+<div class="hl"><pre><span></span><code><span class="k">func</span><span class="w"> </span><span class="n">_on_spawn_timer_timeout</span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nb nb-Type">void</span><span class="p">:</span>
+<span class="w">    </span><span class="k">var</span><span class="w"> </span><span class="n">idle_moles</span><span class="p">:</span><span class="w"> </span><span class="nb nb-Type">Array</span><span class="p">[</span><span class="n">Mole</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[]</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">mole</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="n">moles</span><span class="p">:</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="ow">not</span><span class="w"> </span><span class="n">mole</span><span class="o">.</span><span class="n">is_up</span><span class="p">:</span>
+<span class="w">            </span><span class="n">idle_moles</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">mole</span><span class="p">)</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">idle_moles</span><span class="o">.</span><span class="n">is_empty</span><span class="p">():</span>
+<span class="w">        </span><span class="k">return</span>
+<span class="w">    </span><span class="k">var</span><span class="w"> </span><span class="n">mole</span><span class="p">:</span><span class="w"> </span><span class="n">Mole</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">idle_moles</span><span class="o">.</span><span class="n">pick_random</span><span class="p">()</span>
+<span class="w">    </span><span class="n">mole</span><span class="o">.</span><span class="n">pop_up</span><span class="p">()</span>
+</code></pre></div>
+
+<p>先过滤再随机。<code>SpawnTimer</code> 每 0.8 秒调一次这个函数。</p>
+<div class="hl"><pre><span></span><code><span class="k">func</span><span class="w"> </span><span class="n">_on_round_timer_timeout</span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nb nb-Type">void</span><span class="p">:</span>
+<span class="w">    </span><span class="n">spawn_timer</span><span class="o">.</span><span class="n">stop</span><span class="p">()</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">mole</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="n">moles</span><span class="p">:</span>
+<span class="w">        </span><span class="n">mole</span><span class="o">.</span><span class="n">go_down</span><span class="p">()</span>
+<span class="w">    </span><span class="n">_set_state</span><span class="p">(</span><span class="n">State</span><span class="o">.</span><span class="n">OVER</span><span class="p">)</span>
+</code></pre></div>
+
+<p>顺序有讲究：先停出怪计时器，否则它可能在结束之后又冒一只；再把露头的地鼠收回去（直接 <code>go_down()</code>，不发 <code>escaped</code>，不算漏掉）；最后切界面。</p>
+<div class="hl"><pre><span></span><code><span class="k">func</span><span class="w"> </span><span class="n">_set_state</span><span class="p">(</span><span class="n">new_state</span><span class="p">:</span><span class="w"> </span><span class="n">State</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nb nb-Type">void</span><span class="p">:</span>
+<span class="w">    </span><span class="n">state</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">new_state</span>
+<span class="w">    </span><span class="k">match</span><span class="w"> </span><span class="n">state</span><span class="p">:</span>
+<span class="w">        </span><span class="n">State</span><span class="o">.</span><span class="n">READY</span><span class="p">:</span>
+<span class="w">            </span><span class="n">time_label</span><span class="o">.</span><span class="n">text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;剩余 </span><span class="si">%.1f</span><span class="s2"> 秒&quot;</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="n">round_timer</span><span class="o">.</span><span class="n">wait_time</span>
+<span class="w">            </span><span class="o">...</span>
+</code></pre></div>
+
+<p>READY 状态的时间文字从 <code>RoundTimer</code> 的 <code>wait_time</code> 读，所以检查器里改时长，开局显示自动跟着变，不用改两处。</p>
+<div class="hl"><pre><span></span><code><span class="k">func</span><span class="w"> </span><span class="n">_unhandled_input</span><span class="p">(</span><span class="n">event</span><span class="p">:</span><span class="w"> </span><span class="n">InputEvent</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nb nb-Type">void</span><span class="p">:</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">event</span><span class="o">.</span><span class="n">is_action_pressed</span><span class="p">(</span><span class="s2">&quot;start&quot;</span><span class="p">)</span><span class="w"> </span><span class="ow">and</span><span class="w"> </span><span class="n">state</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">State</span><span class="o">.</span><span class="n">PLAYING</span><span class="p">:</span>
+<span class="w">        </span><span class="n">_start_round</span><span class="p">()</span>
+</code></pre></div>
+
+<p>空格和按钮共用 <code>_start_round()</code>。<code>state != State.PLAYING</code> 同时覆盖了 READY 和 OVER 两种情况。</p>
+<h3 id="_6">场景文件里的实例</h3>
+<p>打开 <a href="scenes/main.tscn">scenes/main.tscn</a>：</p>
+<div class="hl"><pre><span></span><code>[ext_resource type=&quot;PackedScene&quot; path=&quot;res://scenes/mole.tscn&quot; id=&quot;2_mole&quot;]
+
+[node name=&quot;Holes&quot; type=&quot;GridContainer&quot; parent=&quot;.&quot;]
+...
+columns = 3
+
+[node name=&quot;Mole1&quot; parent=&quot;Holes&quot; instance=ExtResource(&quot;2_mole&quot;)]
+[node name=&quot;Mole2&quot; parent=&quot;Holes&quot; instance=ExtResource(&quot;2_mole&quot;)]
+</code></pre></div>
+
+<p><code>mole.tscn</code> 作为 <code>PackedScene</code> 类型的外部资源被引用，每个实例一行 <code>instance=ExtResource(...)</code>，没有 <code>type=</code>，因为类型由原场景决定。</p>
+<h2 id="_7">练习题</h2>
+<ol>
+<li><strong>改参数，不写代码。</strong> <code>mole.tscn</code> 里把 <code>UpTimer</code> 的 Wait Time 改成 0.8，<code>main.tscn</code> 里把 <code>SpawnTimer</code> 改成 0.5、<code>RoundTimer</code> 改成 20。运行：9 个洞一起变快，开局的「剩余 20.0 秒」也自动对了。想一想为什么 <code>TimeLabel</code> 不用手改。</li>
+<li><strong>漏掉扣分。</strong> 地鼠逃走时扣 1 分，但分数最低是 0。提示：<code>maxi(a, b)</code>。</li>
+<li><strong>越打越快。</strong> 每打中一只，<code>SpawnTimer</code> 的等待时间减 0.03 秒，最短 0.3 秒；重开回合恢复原值。提示：第 03 课练习 3 的套路，原值在 <code>_ready</code> 里从检查器读；没勾 One Shot 的 Timer 改了 <code>wait_time</code>，下一轮生效。</li>
+<li><strong>连击。</strong> 连续打中不漏，连击 +1；漏掉一只，连击归零；连击达到 3 以上时每次打中 +2 分。进行中用 <code>MessageLabel</code> 显示「连击 xN」，漏掉时清空。</li>
+<li><strong>挑战：金色地鼠。</strong> 每次冒头有 15% 的概率是金鼠：文字「金鼠」、金黄色、停留时间减半、打中 +3 分。提示：概率用 <code>randf()</code>；给 Mole 加一个 <code>points</code> 变量，冒头时决定值几分，Main 加分时读它；<code>up_timer.start(秒)</code> 会改掉 <code>wait_time</code>（第 03 课的坑），所以原始停留时间要在 <code>_ready</code> 里记下来。</li>
+</ol>
+<details>
+<summary>参考答案</summary>
+<p><strong>1.</strong> 三个 Timer 各改一处。<code>TimeLabel</code> 不用改，因为 <code>_set_state(State.READY)</code> 里的文字是从 <code>round_timer.wait_time</code> 读的：同一个数只放一个地方，另一处就永远不会对不上。</p>
+<p><strong>2.</strong> <code>main.gd</code>：</p>
+<div class="hl"><pre><span></span><code><span class="k">func</span><span class="w"> </span><span class="n">_on_mole_escaped</span><span class="p">(</span><span class="n">_mole</span><span class="p">:</span><span class="w"> </span><span class="n">Mole</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nb nb-Type">void</span><span class="p">:</span>
+<span class="w">    </span><span class="n">misses</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span>
+<span class="w">    </span><span class="n">score</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">maxi</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">score</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span>
+</code></pre></div>
+
+<p><code>maxi</code> 是整数版的"取大"，<code>maxi(0, -1)</code> 得 0。分数是 <code>int</code>，所以用 <code>maxi</code> 不用 <code>maxf</code>。</p>
+<p><strong>3.</strong> <code>main.gd</code> 加一个变量，改三个函数：</p>
+<div class="hl"><pre><span></span><code><span class="c1">## SpawnTimer 在检查器里设的原始间隔，重开时恢复</span>
+<span class="k">var</span><span class="w"> </span><span class="n">spawn_base</span><span class="p">:</span><span class="w"> </span><span class="nb nb-Type">float</span>
+
+
+<span class="k">func</span><span class="w"> </span><span class="n">_ready</span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nb nb-Type">void</span><span class="p">:</span>
+<span class="w">    </span><span class="c1"># 其他不变，末尾加：</span>
+<span class="w">    </span><span class="n">spawn_base</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">spawn_timer</span><span class="o">.</span><span class="n">wait_time</span>
+
+
+<span class="k">func</span><span class="w"> </span><span class="n">_start_round</span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nb nb-Type">void</span><span class="p">:</span>
+<span class="w">    </span><span class="c1"># round_timer.start() 之前加：</span>
+<span class="w">    </span><span class="n">spawn_timer</span><span class="o">.</span><span class="n">wait_time</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">spawn_base</span>
+
+
+<span class="k">func</span><span class="w"> </span><span class="n">_on_mole_whacked</span><span class="p">(</span><span class="n">_mole</span><span class="p">:</span><span class="w"> </span><span class="n">Mole</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nb nb-Type">void</span><span class="p">:</span>
+<span class="w">    </span><span class="n">score</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span>
+<span class="w">    </span><span class="n">spawn_timer</span><span class="o">.</span><span class="n">wait_time</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">maxf</span><span class="p">(</span><span class="mf">0.3</span><span class="p">,</span><span class="w"> </span><span class="n">spawn_timer</span><span class="o">.</span><span class="n">wait_time</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mf">0.03</span><span class="p">)</span>
+</code></pre></div>
+
+<p>没勾 One Shot 的 Timer 每轮响完会用<strong>当时的</strong> <code>wait_time</code> 开始下一轮，所以中途改它不会打断正在数的这一轮，下一轮才变短。打 17 只之后到达最短 0.3 秒。</p>
+<p><strong>4.</strong> <code>main.gd</code>：</p>
+<div class="hl"><pre><span></span><code><span class="k">var</span><span class="w"> </span><span class="n">combo</span><span class="p">:</span><span class="w"> </span><span class="nb nb-Type">int</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span>
+
+
+<span class="k">func</span><span class="w"> </span><span class="n">_start_round</span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nb nb-Type">void</span><span class="p">:</span>
+<span class="w">    </span><span class="c1"># 末尾加：</span>
+<span class="w">    </span><span class="n">combo</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span>
+
+
+<span class="k">func</span><span class="w"> </span><span class="n">_on_mole_whacked</span><span class="p">(</span><span class="n">_mole</span><span class="p">:</span><span class="w"> </span><span class="n">Mole</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nb nb-Type">void</span><span class="p">:</span>
+<span class="w">    </span><span class="n">combo</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span>
+<span class="w">    </span><span class="n">score</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">combo</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">3</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="mi">1</span>
+<span class="w">    </span><span class="n">message_label</span><span class="o">.</span><span class="n">text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;连击 x</span><span class="si">%d</span><span class="s2">&quot;</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="n">combo</span>
+
+
+<span class="k">func</span><span class="w"> </span><span class="n">_on_mole_escaped</span><span class="p">(</span><span class="n">_mole</span><span class="p">:</span><span class="w"> </span><span class="n">Mole</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nb nb-Type">void</span><span class="p">:</span>
+<span class="w">    </span><span class="n">misses</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span>
+<span class="w">    </span><span class="n">combo</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span>
+<span class="w">    </span><span class="n">message_label</span><span class="o">.</span><span class="n">text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;&quot;</span>
+</code></pre></div>
+
+<p><code>2 if combo &gt;= 3 else 1</code> 是第 03 课见过的三元写法。这里不需要第 03 课的 ComboTimer，因为"漏掉"本身就是连击中断的信号，地鼠逃走时 <code>escaped</code> 会来。</p>
+<p><strong>5.</strong> <code>mole.gd</code> 加一个常量、三个变量，改 <code>_ready</code> 和 <code>pop_up</code>：</p>
+<div class="hl"><pre><span></span><code><span class="k">const</span><span class="w"> </span><span class="n">GOLD_COLOR</span><span class="p">:</span><span class="w"> </span><span class="nb nb-Type">Color</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb nb-Type">Color</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.9</span><span class="p">,</span><span class="w"> </span><span class="mf">0.2</span><span class="p">)</span>
+
+<span class="c1">## 每次冒头是金鼠的概率</span>
+<span class="err">@</span><span class="k">export</span><span class="w"> </span><span class="k">var</span><span class="w"> </span><span class="n">golden_chance</span><span class="p">:</span><span class="w"> </span><span class="nb nb-Type">float</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.15</span>
+
+<span class="c1">## 这只打中值几分，冒头时决定</span>
+<span class="k">var</span><span class="w"> </span><span class="n">points</span><span class="p">:</span><span class="w"> </span><span class="nb nb-Type">int</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span>
+<span class="c1">## UpTimer 在检查器里设的停留时间。start(秒) 会改掉 wait_time，所以要记住原始值</span>
+<span class="k">var</span><span class="w"> </span><span class="n">base_up_time</span><span class="p">:</span><span class="w"> </span><span class="nb nb-Type">float</span>
+
+
+<span class="k">func</span><span class="w"> </span><span class="n">_ready</span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nb nb-Type">void</span><span class="p">:</span>
+<span class="w">    </span><span class="c1"># 其他不变，末尾加：</span>
+<span class="w">    </span><span class="n">base_up_time</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">up_timer</span><span class="o">.</span><span class="n">wait_time</span>
+
+
+<span class="k">func</span><span class="w"> </span><span class="n">pop_up</span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nb nb-Type">void</span><span class="p">:</span>
+<span class="w">    </span><span class="k">var</span><span class="w"> </span><span class="n">golden</span><span class="p">:</span><span class="w"> </span><span class="nb nb-Type">bool</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">randf</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">golden_chance</span>
+<span class="w">    </span><span class="n">is_up</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">true</span>
+<span class="w">    </span><span class="n">disabled</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">false</span>
+<span class="w">    </span><span class="n">points</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">3</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">golden</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="mi">1</span>
+<span class="w">    </span><span class="n">text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;金鼠&quot;</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">golden</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s2">&quot;地鼠&quot;</span>
+<span class="w">    </span><span class="n">modulate</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">GOLD_COLOR</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">golden</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="n">MOLE_COLOR</span>
+<span class="w">    </span><span class="n">up_timer</span><span class="o">.</span><span class="n">start</span><span class="p">(</span><span class="n">base_up_time</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">0.5</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">golden</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="n">base_up_time</span><span class="p">)</span>
+<span class="w">    </span><span class="n">_play_pop</span><span class="p">()</span>
+</code></pre></div>
+
+<p><code>main.gd</code> 只改一个函数，参数名去掉下划线，因为现在用到它了：</p>
+<div class="hl"><pre><span></span><code><span class="k">func</span><span class="w"> </span><span class="n">_on_mole_whacked</span><span class="p">(</span><span class="n">mole</span><span class="p">:</span><span class="w"> </span><span class="n">Mole</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nb nb-Type">void</span><span class="p">:</span>
+<span class="w">    </span><span class="n">score</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">mole</span><span class="o">.</span><span class="n">points</span>
+</code></pre></div>
+
+<p>是不是金鼠由地鼠自己决定，Main 只问"你值几分"。这就是第 2 节说的分工：以后加银鼠、炸弹鼠，Main 还是这一行。<code>golden_chance</code> 是 <code>@export</code>，在 <code>mole.tscn</code> 的检查器里能调。</p>
+</details>
+<h2 id="_8">常见错误与排查</h2>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>原因</th>
+<th>解决</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>地鼠冒头时往右下方放大</td>
+<td><code>pivot_offset</code> 还是 (0, 0)：只在 <code>_ready</code> 里设了一次，那时容器还没排版，<code>size</code> 是 0</td>
+<td>连接 <code>resized</code> 信号，在回调里设 <code>pivot_offset = size / 2.0</code></td>
+</tr>
+<tr>
+<td>9 个地鼠挤在左上角一坨</td>
+<td>它们不是 <code>Holes</code> 的子节点，或者 <code>Holes</code> 不是 GridContainer</td>
+<td>「场景」面板里拖到 <code>Holes</code> 下面</td>
+</tr>
+<tr>
+<td>报 <code>Trying to assign value of type 'Label' to a variable of type 'Mole'</code></td>
+<td><code>Holes</code> 下面混进了别的节点</td>
+<td><code>Holes</code> 下面只放 <code>mole.tscn</code> 的实例</td>
+</tr>
+<tr>
+<td>点地鼠没反应</td>
+<td><code>pop_up()</code> 里没把 <code>disabled</code> 改回 false；或 <code>pressed</code> 没连</td>
+<td>对照 <code>mole.gd</code></td>
+</tr>
+<tr>
+<td>一直没地鼠冒出来</td>
+<td><code>SpawnTimer</code> 勾了 One Shot，只响一次；或 <code>_start_round()</code> 里没 <code>start()</code></td>
+<td>取消 One Shot</td>
+</tr>
+<tr>
+<td>报 <code>Can't take value from empty array</code></td>
+<td>洞都满了还调 <code>pick_random()</code></td>
+<td>先 <code>is_empty()</code> 判断</td>
+</tr>
+<tr>
+<td>时间到了地鼠还在，还能点</td>
+<td>结束时没把地鼠收回去</td>
+<td><code>_on_round_timer_timeout()</code> 里遍历 <code>go_down()</code></td>
+</tr>
+<tr>
+<td>改了 <code>mole.tscn</code>，主场景里某一个没变</td>
+<td>那个实例的这个属性被单独改过，检查器里有还原箭头</td>
+<td>点还原箭头</td>
+</tr>
+<tr>
+<td>空格没反应</td>
+<td>输入映射里动作名不是 <code>start</code>；或在进行中按的</td>
+<td>检查拼写；进行中按空格本来就无效</td>
+</tr>
+<tr>
+<td>地鼠颜色是深灰的</td>
+<td><code>_setup_style()</code> 没调，默认样式染不亮</td>
+<td><code>_ready</code> 里调它</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_9">下一课预告</h2>
+<p>阶段 0 到此结束。第 05 课进入阶段 1：<strong>Sprite2D 与 AnimatedSprite2D</strong>。导入图片、显示精灵、播放帧动画，把地鼠和洞换成真正的图。之后几课会一步步做出阶段 1 的小项目「躲避球」。</p>
+<nav class="bottom"><a href="../03_timer_and_tween/README.html">← 上一课：第 03 课：Timer 与 Tween，让画面活起来</a><span></span></nav>
+</div>
+</body>
+</html>

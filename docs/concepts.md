@@ -128,3 +128,38 @@ Control 的缩放和旋转中心，默认左上角 (0, 0)。设为 `size / 2.0` 
 
 **行继续符 `\`**
 行末写反斜杠，下一行接着这一行，用来拆开太长的链式调用。
+
+## 第 04 课引入
+
+**独立场景与实例化**
+会重复出现的东西（地鼠、敌人、子弹）做成独立 `.tscn`，在别的场景里实例化。编辑器里：选中父节点 → 「实例化子场景」（链条图标，Ctrl+Shift+A）。文件里一行 `[node name="Mole1" parent="Holes" instance=ExtResource("2_mole")]`。改原场景，所有实例一起变。代码里动态生成用 `instantiate()`（第 05 课）。
+
+**实例属性覆盖**
+在主场景里单独改某个实例的属性，检查器出现还原箭头，该属性写进主场景文件并覆盖原场景的值。其余属性仍跟随原场景。
+
+**类型化数组 `Array[T]`**
+`var moles: Array[Mole] = []` 只能装 Mole。`for mole: Mole in 数组` 给循环变量标类型。
+
+**随机**
+`randi_range(a, b)` 整数（含两端）；`randf_range(a, b)` 小数；`randf()` 0 到 1，做概率用 `randf() < 0.15`；`数组.pick_random()` 随机挑一个（空数组会报错，先 `is_empty()`）。Godot 4 自动换种子，不用 `randomize()`；要复现用 `seed(n)`。随机挑"合格的"东西：先过滤成新数组再挑，不要挑了再检查重试。
+
+**`enum` 与 `match`**
+`enum State { READY, PLAYING, OVER }` 定义一组互斥的命名常量；`var state: State`。`match 值:` 后每个分支写 `State.READY:`，比一串 `if elif` 清楚。同一时刻只能处于一个状态的东西用 enum，别用多个布尔。
+
+**容器（Container）**
+`GridContainer`、`VBoxContainer` 等替子节点决定位置和大小。子节点用 `custom_minimum_size` 告诉容器自己至少多大；容器里不要手改子节点 `position`。`columns`、Theme Overrides 里的 `h_separation` / `v_separation` 控制排法。
+
+**容器排版晚于 `_ready`**
+容器子节点在 `_ready` 时 `size` 可能还是 0。需要用到大小（比如设 `pivot_offset`）就连 Control 的 `resized` 信号。
+
+**`action_mode`**
+Button 默认松开才算点击（Button Release）。要手感快改成 Button Press，按下就发 `pressed`。
+
+**样式覆盖 `StyleBoxFlat`**
+默认按钮深灰，`modulate` 只能变暗。`StyleBoxFlat.new()` 设 `bg_color`、`set_corner_radius_all()`，用 `add_theme_stylebox_override("normal", style)` 换底；normal / hover / pressed / disabled 四个状态各换一次。阶段 2 用 Theme 资源统一管。
+
+**格式化多个值**
+`"%d，%d" % [a, b]`，多个值放进数组。
+
+**`maxi` / `maxf` / `mini` / `minf` / `clampi` / `clampf`**
+整数版和浮点版的取大、取小、夹在范围内。`maxf(0.3, x)` 保证不小于 0.3。
