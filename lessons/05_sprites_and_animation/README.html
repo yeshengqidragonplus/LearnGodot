@@ -339,12 +339,12 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <li>只有某张图要清晰：只改那个节点。</li>
 <li>本课 <code>main.gd</code> 改的是根节点 <code>Main</code> 的过滤，所有写着「继承」的子节点跟着一起变。</li>
 </ul>
-<p>视口大小、拉伸模式背后还有"适配不同屏幕比例"的学问，那是第 37 课的内容，现在只要照着设就行。</p>
+<p>视口大小、拉伸模式背后还有"适配不同屏幕比例"的学问，那是第 47 课的内容，现在只要照着设就行。</p>
 <h3 id="3">3. 精灵表：一张图装多帧</h3>
 <p>把一个角色的所有动作帧排在一张图里，叫<strong>精灵表</strong>（sprite sheet）。本课的 <code>hero_sheet.png</code> 是 192×96，6 列 × 3 行，每格 32×32：第一行待机 4 帧，第二行奔跑 6 帧，第三行跳跃 3 帧。</p>
 <p>为什么不每帧一个文件？显卡切换纹理有开销，一张大图比几十张小图快；美术改一个角色也只用管一个文件。</p>
 <p><code>Sprite2D</code> 自己就能切精灵表：「动画 → 水平帧数（Hframes）」填 6，「垂直帧数（Vframes）」填 1，它就把图均分成 6 格，<code>frame</code> 属性决定显示第几格（从 0 数，从左到右、从上到下）。本课的金币就是这样做的：每隔 0.1 秒把 <code>frame</code> 加 1，到头回 0，它就转起来了。这就是帧动画的全部原理：<strong>定时换图</strong>。</p>
-<p><code>Sprite2D</code> 还有个「区域（Region）」功能：只显示纹理的一个矩形。它有个妙用：把「纹理 → 重复（Repeat）」打开，再把区域设得比纹理大，纹理就会<strong>平铺</strong>填满这个区域。本课的地面是一张 16×16 的瓦片，区域设成 384×16，就铺满了整行。以后画大地图用 <code>TileMapLayer</code>（第 09 课），铺一条地面或一片背景，这招最省事。</p>
+<p><code>Sprite2D</code> 还有个「区域（Region）」功能：只显示纹理的一个矩形。它有个妙用：把「纹理 → 重复（Repeat）」打开，再把区域设得比纹理大，纹理就会<strong>平铺</strong>填满这个区域。本课的地面是一张 16×16 的瓦片，区域设成 384×16，就铺满了整行。以后画大地图用 <code>TileMapLayer</code>（第 10 课），铺一条地面或一片背景，这招最省事。</p>
 <h3 id="4-animatedsprite2d">4. AnimatedSprite2D：把"定时换图"封装好</h3>
 <p>金币那种手写 <code>_process</code> 换帧的方式，动作一多就乱了：待机、奔跑、跳跃各自几帧、各自多快、哪个循环哪个不循环。<code>AnimatedSprite2D</code> 就是专门管这些的节点，它的数据存在一个叫 <code>SpriteFrames</code> 的<strong>资源</strong>里。</p>
 <p>一个 <code>SpriteFrames</code> 里有多个<strong>动画</strong>，每个动画有：名字、一串帧（每帧一张 <code>Texture2D</code>）、速度（FPS，每秒几帧）、是否循环。从精灵表里切出来的帧是 <code>AtlasTexture</code>：记着"用哪张大图的哪个矩形"，不复制像素。</p>
@@ -400,7 +400,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <li><code>flip_h = true</code>：只把<strong>这张图</strong>水平镜像。节点本身的坐标系不变。</li>
 <li><code>scale.x = -1</code>：把<strong>整个节点连同所有子节点</strong>镜像。</li>
 </ul>
-<p>现在两者看起来一样。到第 07 课角色有了碰撞形状、第 08 课手里有了发射点之后，<code>scale.x = -1</code> 会把它们一起翻过去（有时正是你要的，比如枪口要跟着转），<code>flip_h</code> 则不会。本课先用 <code>flip_h</code>，因为我们只想翻图。</p>
+<p>现在两者看起来一样。到第 07 课角色有了碰撞形状、第 09 课手里有了发射点之后，<code>scale.x = -1</code> 会把它们一起翻过去（有时正是你要的，比如枪口要跟着转），<code>flip_h</code> 则不会。本课先用 <code>flip_h</code>，因为我们只想翻图。</p>
 <h3 id="6">6. 谁在前、谁在后</h3>
 <p>2D 没有"深度"，画面是<strong>一层层画上去</strong>的，后画的盖住先画的。顺序规则：</p>
 <ol>

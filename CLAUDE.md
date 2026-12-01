@@ -128,16 +128,17 @@ script = ExtResource("1_main")
 
 ## 课程路线图
 
-详细课表（每一课的编号、标题、内容、状态）以根目录 `README.md` 为准，课号跨阶段连续编号（01～46）。发布一课后在课表里把标题改成链接、状态改为 ✅，并把 👉 下一课 标到下一课上。路线图是规划，具体课数可以随用户学习情况合并或拆分。
+详细课表（每一课的编号、标题、内容、状态）以根目录 `README.md` 为准，课号跨阶段连续编号（01～58），另有不计入主线的选修专题（E1 起）。发布一课后在课表里把标题改成链接、状态改为 ✅，把 👉 下一课 标到下一课上，并更新总览表的进度。路线图是规划，具体课数可以随用户学习情况合并或拆分；中途插课会让未发布的课号顺延，此时要同步修正已发布教程和 `docs/` 里指向后续课号的引用。
 
 | 阶段 | 主题 | 覆盖内容 | 阶段小项目 | 课号 |
 |---|---|---|---|---|
 | 0 入门 | 引擎基础 | 节点与场景树、GDScript 语法、信号、输入、Timer、Tween | 打地鼠 | 01～04 |
-| 1 2D 核心 | 让东西动起来 | Sprite2D、AnimatedSprite2D、CharacterBody2D、Area2D 碰撞、场景实例化、TileMapLayer、Camera2D | 躲避球（Dodge the Creeps） | 05～10 |
-| 2 游戏系统 | 把 demo 变成游戏 | Autoload 单例、平台跳跃物理、有限状态机、Control UI 与 Theme、场景切换与过渡、存档（JSON / ConfigFile）、音频总线 | 完整的平台跳跃小游戏 | 11～18 |
-| 3 进阶 | 表现力与数据驱动 | 自定义 Resource、对象池、物理层与射线、NavigationAgent2D、AnimationPlayer / AnimationTree、粒子与游戏手感、Shader、2D 光照、程序化生成 | 俯视射击 Roguelite | 19～28 |
-| 4 工程化 | 像团队一样开发 | 组件化架构、事件总线、单元测试（GUT）、调试器与 Profiler、本地化、输入重映射与设置菜单、版本控制与项目规范 | 重构阶段 3 的项目 | 29～36 |
-| 5 商用 | 移动端适配与发布 | 多分辨率与 UI 适配、刘海屏与安全区、移动端生命周期（切后台 / 返回键 / 低内存）、触屏输入、导出 Windows / Android / Web、平台服务抽象层（广告、内购、成就的接口 + 桩实现）、存档加密、崩溃日志与埋点、发布检查清单 | `capstone/` 可上架 demo | 37～46 |
+| 1 2D 核心 | 让东西动起来 | Sprite2D、AnimatedSprite2D、CharacterBody2D、Area2D 碰撞、StaticBody2D / RigidBody2D 与物理材质、场景实例化、TileMapLayer 入门、Camera2D / CanvasLayer / Parallax2D | 躲避球（Dodge the Creeps） | 05～12 |
+| 2 游戏系统 | 把 demo 变成游戏 | GDScript 进阶、Autoload 单例、平台跳跃物理、TileMap 进阶（地形 / 自定义数据 / 代码读写）、有限状态机、Control UI 与 Theme、UI 进阶、场景切换与过渡、存档（JSON / ConfigFile）、音频总线 | 完整的平台跳跃小游戏 | 13～23 |
+| 3 进阶 | 表现力与数据驱动 | 自定义 Resource、对象池、物理层与射线、战斗系统（Hitbox / Hurtbox）、NavigationAgent2D、AnimationPlayer / AnimationTree、Skeleton2D 骨骼动画、粒子与游戏手感、自定义绘制与 SubViewport、Shader、2D 光照、背包与物品系统、程序化生成 | 俯视射击 Roguelite | 24～37 |
+| 4 工程化 | 像团队一样开发 | 组件化架构、事件总线、单元测试（GUT）、调试器与 Profiler、编辑器扩展（@tool / EditorPlugin）、本地化、输入重映射与设置菜单、版本控制与项目规范 | 重构阶段 3 的项目 | 38～46 |
+| 5 商用 | 移动端适配与发布 | 多分辨率与 UI 适配、刘海屏与安全区、移动端生命周期（切后台 / 返回键 / 低内存）、触屏输入、导出 Windows / Android / Web、自动化构建与 CI、平台服务抽象层（广告、内购、成就的接口 + 桩实现）、HTTPRequest 与在线服务、存档加密、崩溃日志与埋点、发布检查清单 | `capstone/` 可上架 demo | 47～58 |
+| 选修 | 按需学 | 多人联机入门（高层多人 API、RPC、同步节点） | 无 | E1 |
 
 ## GDScript / Godot 4 约定
 

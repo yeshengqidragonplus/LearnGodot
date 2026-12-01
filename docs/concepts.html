@@ -372,7 +372,7 @@ Control 的缩放和旋转中心，默认左上角 (0, 0)。设为 <code>size / 
 行末写反斜杠，下一行接着这一行，用来拆开太长的链式调用。</p>
 <h2 id="04">第 04 课引入</h2>
 <p><strong>独立场景与实例化</strong>
-会重复出现的东西（地鼠、敌人、子弹）做成独立 <code>.tscn</code>，在别的场景里实例化。编辑器里：选中父节点 → 「实例化子场景」（链条图标，Ctrl+Shift+A）。文件里一行 <code>[node name="Mole1" parent="Holes" instance=ExtResource("2_mole")]</code>。改原场景，所有实例一起变。代码里动态生成用 <code>instantiate()</code>（第 05 课）。</p>
+会重复出现的东西（地鼠、敌人、子弹）做成独立 <code>.tscn</code>，在别的场景里实例化。编辑器里：选中父节点 → 「实例化子场景」（链条图标，Ctrl+Shift+A）。文件里一行 <code>[node name="Mole1" parent="Holes" instance=ExtResource("2_mole")]</code>。改原场景，所有实例一起变。代码里动态生成用 <code>instantiate()</code>（第 09 课）。</p>
 <p><strong>实例属性覆盖</strong>
 在主场景里单独改某个实例的属性，检查器出现还原箭头，该属性写进主场景文件并覆盖原场景的值。其余属性仍跟随原场景。</p>
 <p><strong>类型化数组 <code>Array[T]</code></strong>

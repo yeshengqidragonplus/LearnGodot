@@ -298,7 +298,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 </code></pre></div>
 
 <p>它不记录按钮的大小、Timer 的时长、脚本，这些都在 <code>mole.tscn</code> 里。只有当你在主场景里单独改了某个实例的某个属性（检查器里会出现一个还原箭头），那个属性才会写进这一行下面，覆盖原场景的值。</p>
-<p>这是 Godot 最核心的复用机制。以后玩家、敌人、子弹、道具、UI 面板全都是独立场景。本课在编辑器里手动实例化，第 05 课开始会在代码里用 <code>instantiate()</code> 动态生成。</p>
+<p>这是 Godot 最核心的复用机制。以后玩家、敌人、子弹、道具、UI 面板全都是独立场景。本课在编辑器里手动实例化，第 09 课会在代码里用 <code>instantiate()</code> 动态生成。</p>
 <h3 id="2-main">2. 谁管什么：地鼠管自己，Main 管全局</h3>
 <p><code>mole.gd</code> 只知道三件事：我现在是洞还是地鼠、什么时候该自己缩回去、冒头和被打时怎么动。它不知道分数、不知道回合、不知道其他 8 个洞的存在。<code>main.gd</code> 管回合开始结束、每隔多久让谁冒头、记分、切界面。</p>
 <p>两边靠信号连起来，还是第 02 课的"向下调用、向上发信号"：Main 调 <code>mole.pop_up()</code> 和 <code>mole.go_down()</code>；地鼠发 <code>whacked</code> 和 <code>escaped</code>。信号把自己传出去 <code>signal whacked(mole: Mole)</code>，9 个实例连到 Main 的同一个函数，Main 想知道是哪只时直接用参数。</p>
